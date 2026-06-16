@@ -1,0 +1,1599 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Trading Vault — Trade Smarter. Move Faster.</title>
+    <!-- Font Awesome Icons -->
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.0/css/all.min.css" />
+    <!-- Google Fonts: Syne + Inter -->
+    <link href="https://fonts.googleapis.com/css2?family=Syne:wght@400;500;600;700;800&family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet" />
+    <!-- Chart.js for sparkline -->
+    <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.0/dist/chart.umd.min.js"></script>
+    <style>
+        /* ============================================================
+                   STYLE SYSTEM
+                   ============================================================ */
+        :root {
+            --golden: #d4a853;
+            --golden-light: #e8c97a;
+            --golden-dark: #b8923a;
+            --emerald: #2ecc71;
+            --emerald-dark: #27ae60;
+            --cream: #faf8f4;
+            --cream-dark: #f0ede6;
+            --charcoal: #1a1a1a;
+            --charcoal-light: #2d2d2d;
+            --taupe: #8a7a6a;
+            --taupe-light: #b0a090;
+            --white: #ffffff;
+            --shadow: 0 20px 60px rgba(0, 0, 0, 0.08);
+            --shadow-dark: 0 20px 60px rgba(0, 0, 0, 0.3);
+            --radius: 16px;
+            --transition: all 0.4s cubic-bezier(0.25, 0.46, 0.45, 0.94);
+            --font-heading: 'Syne', sans-serif;
+            --font-body: 'Inter', sans-serif;
+        }
+
+        /* ============================================================
+                   RESET & BASE
+                   ============================================================ */
+        *,
+        *::before,
+        *::after {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        html {
+            scroll-behavior: smooth;
+        }
+
+        body {
+            font-family: var(--font-body);
+            background: var(--cream);
+            color: var(--charcoal);
+            line-height: 1.7;
+            -webkit-font-smoothing: antialiased;
+            overflow-x: hidden;
+        }
+
+        a {
+            text-decoration: none;
+            color: inherit;
+        }
+
+        .container {
+            max-width: 1200px;
+            margin: 0 auto;
+            padding: 0 24px;
+        }
+
+        /* ============================================================
+                   SCROLL ANIMATIONS
+                   ============================================================ */
+        .fade-up {
+            opacity: 0;
+            transform: translateY(40px);
+            transition: opacity 0.8s ease, transform 0.8s ease;
+        }
+
+        .fade-up.visible {
+            opacity: 1;
+            transform: translateY(0);
+        }
+
+        /* ============================================================
+                   BUTTONS
+                   ============================================================ */
+        .btn-primary {
+            display: inline-block;
+            background: var(--golden);
+            color: var(--charcoal);
+            font-family: var(--font-heading);
+            font-weight: 700;
+            font-size: 1rem;
+            padding: 16px 40px;
+            border-radius: 50px;
+            border: none;
+            cursor: pointer;
+            transition: var(--transition);
+            text-align: center;
+            letter-spacing: 0.3px;
+        }
+
+        .btn-primary:hover {
+            background: var(--golden-dark);
+            transform: translateY(-3px);
+            box-shadow: 0 16px 40px rgba(212, 168, 83, 0.35);
+        }
+
+        .btn-outline {
+            display: inline-block;
+            background: transparent;
+            color: var(--charcoal);
+            font-family: var(--font-heading);
+            font-weight: 600;
+            font-size: 1rem;
+            padding: 16px 40px;
+            border-radius: 50px;
+            border: 2px solid var(--charcoal);
+            cursor: pointer;
+            transition: var(--transition);
+            text-align: center;
+        }
+
+        .btn-outline:hover {
+            background: var(--charcoal);
+            color: var(--white);
+            transform: translateY(-3px);
+        }
+
+        .btn-white {
+            display: inline-block;
+            background: var(--white);
+            color: var(--charcoal);
+            font-family: var(--font-heading);
+            font-weight: 700;
+            font-size: 1rem;
+            padding: 16px 40px;
+            border-radius: 50px;
+            border: none;
+            cursor: pointer;
+            transition: var(--transition);
+            text-align: center;
+        }
+
+        .btn-white:hover {
+            transform: translateY(-3px);
+            box-shadow: 0 16px 40px rgba(255, 255, 255, 0.25);
+        }
+
+        /* ============================================================
+                   NAVBAR
+                   ============================================================ */
+        header {
+            position: fixed;
+            top: 0;
+            left: 0;
+            right: 0;
+            z-index: 1000;
+            padding: 18px 0;
+            transition: var(--transition);
+        }
+
+        header.scrolled {
+            background: rgba(255, 255, 255, 0.92);
+            backdrop-filter: blur(16px);
+            box-shadow: 0 4px 30px rgba(0, 0, 0, 0.06);
+        }
+
+        .nav {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            flex-wrap: wrap;
+            gap: 16px;
+        }
+
+        .logo {
+            font-family: var(--font-heading);
+            font-size: 1.6rem;
+            font-weight: 800;
+            letter-spacing: -0.5px;
+            display: flex;
+            align-items: center;
+            gap: 10px;
+            color: var(--charcoal);
+        }
+
+        .logo .vault-icon {
+            display: inline-block;
+            background: var(--golden);
+            color: var(--charcoal);
+            width: 38px;
+            height: 38px;
+            border-radius: 10px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 1.1rem;
+        }
+
+        .logo span {
+            color: var(--golden);
+        }
+
+        .nav-links {
+            display: flex;
+            align-items: center;
+            gap: 32px;
+            list-style: none;
+            font-weight: 500;
+            font-size: 0.95rem;
+        }
+
+        .nav-links a {
+            color: var(--charcoal);
+            opacity: 0.7;
+            transition: var(--transition);
+            position: relative;
+        }
+
+        .nav-links a::after {
+            content: '';
+            position: absolute;
+            bottom: -4px;
+            left: 0;
+            width: 0;
+            height: 2px;
+            background: var(--golden);
+            transition: var(--transition);
+        }
+
+        .nav-links a:hover {
+            opacity: 1;
+        }
+
+        .nav-links a:hover::after {
+            width: 100%;
+        }
+
+        .nav-cta {
+            display: flex;
+            align-items: center;
+            gap: 12px;
+        }
+
+        .nav-cta .btn-primary {
+            padding: 10px 28px;
+            font-size: 0.85rem;
+        }
+
+        .menu-toggle {
+            display: none;
+            font-size: 1.5rem;
+            cursor: pointer;
+            color: var(--charcoal);
+            background: none;
+            border: none;
+        }
+
+        /* ============================================================
+                   HERO
+                   ============================================================ */
+        .hero {
+            min-height: 100vh;
+            display: flex;
+            align-items: center;
+            padding: 120px 0 80px;
+            background: var(--cream);
+            position: relative;
+            overflow: hidden;
+        }
+
+        .hero::before {
+            content: '';
+            position: absolute;
+            top: -30%;
+            right: -20%;
+            width: 800px;
+            height: 800px;
+            background: radial-gradient(circle, rgba(212, 168, 83, 0.08) 0%, transparent 70%);
+            pointer-events: none;
+        }
+
+        .hero::after {
+            content: '';
+            position: absolute;
+            bottom: -20%;
+            left: -10%;
+            width: 600px;
+            height: 600px;
+            background: radial-gradient(circle, rgba(46, 204, 113, 0.05) 0%, transparent 70%);
+            pointer-events: none;
+        }
+
+        .hero-grid {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 60px;
+            align-items: center;
+            position: relative;
+            z-index: 2;
+        }
+
+        .hero-content .live-badge {
+            display: inline-flex;
+            align-items: center;
+            gap: 8px;
+            background: rgba(46, 204, 113, 0.12);
+            color: var(--emerald-dark);
+            padding: 6px 18px;
+            border-radius: 50px;
+            font-size: 0.75rem;
+            font-weight: 600;
+            text-transform: uppercase;
+            letter-spacing: 0.5px;
+            margin-bottom: 20px;
+        }
+
+        .hero-content .live-badge .dot {
+            width: 8px;
+            height: 8px;
+            background: var(--emerald);
+            border-radius: 50%;
+            display: inline-block;
+            animation: pulse-dot 1.5s infinite;
+        }
+
+        @keyframes pulse-dot {
+            0%,
+            100% {
+                opacity: 1;
+                transform: scale(1);
+            }
+            50% {
+                opacity: 0.5;
+                transform: scale(0.8);
+            }
+        }
+
+        .hero-content h1 {
+            font-family: var(--font-heading);
+            font-size: 3.6rem;
+            font-weight: 800;
+            line-height: 1.1;
+            margin-bottom: 20px;
+            letter-spacing: -1.5px;
+        }
+
+        .hero-content h1 .highlight {
+            color: var(--golden);
+            position: relative;
+        }
+
+        .hero-content h1 .highlight::after {
+            content: '';
+            position: absolute;
+            bottom: 4px;
+            left: 0;
+            right: 0;
+            height: 8px;
+            background: rgba(212, 168, 83, 0.2);
+            border-radius: 4px;
+        }
+
+        .hero-content p {
+            font-size: 1.15rem;
+            color: var(--taupe);
+            max-width: 480px;
+            margin-bottom: 32px;
+        }
+
+        .hero-buttons {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 14px;
+            margin-bottom: 48px;
+        }
+
+        .hero-stats {
+            display: flex;
+            gap: 48px;
+            flex-wrap: wrap;
+        }
+
+        .hero-stats .stat h3 {
+            font-family: var(--font-heading);
+            font-size: 1.8rem;
+            font-weight: 700;
+        }
+
+        .hero-stats .stat h3 .golden {
+            color: var(--golden);
+        }
+
+        .hero-stats .stat p {
+            font-size: 0.8rem;
+            color: var(--taupe);
+            margin: 0;
+            text-transform: uppercase;
+            letter-spacing: 0.5px;
+        }
+
+        /* Hero Visual */
+        .hero-visual {
+            display: flex;
+            justify-content: center;
+            align-items: center;
+        }
+
+        .hero-card {
+            width: 100%;
+            max-width: 540px;
+            background: var(--white);
+            border-radius: var(--radius);
+            padding: 28px 24px;
+            box-shadow: var(--shadow);
+            border: 1px solid rgba(0, 0, 0, 0.04);
+        }
+
+        .hero-card .card-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 16px;
+        }
+
+        .hero-card .card-header h4 {
+            font-family: var(--font-heading);
+            font-size: 0.9rem;
+            font-weight: 600;
+        }
+
+        .hero-card .card-header .change-positive {
+            color: var(--emerald);
+            font-weight: 600;
+            font-size: 0.9rem;
+        }
+
+        .hero-card .card-header .change-negative {
+            color: #e74c3c;
+            font-weight: 600;
+            font-size: 0.9rem;
+        }
+
+        .hero-card .sparkline-container {
+            height: 80px;
+            margin: 8px 0 16px;
+        }
+
+        .hero-card .card-footer {
+            display: flex;
+            justify-content: space-between;
+            font-size: 0.75rem;
+            color: var(--taupe);
+        }
+
+        .hero-card .card-footer span i {
+            margin-right: 4px;
+        }
+
+        /* ============================================================
+                   MARKET TICKER
+                   ============================================================ */
+        .market-ticker {
+            padding: 40px 0 60px;
+            background: var(--white);
+            border-top: 1px solid rgba(0, 0, 0, 0.04);
+            border-bottom: 1px solid rgba(0, 0, 0, 0.04);
+        }
+
+        .market-ticker .ticker-label {
+            font-size: 0.7rem;
+            text-transform: uppercase;
+            letter-spacing: 1px;
+            color: var(--taupe);
+            font-weight: 600;
+            margin-bottom: 20px;
+        }
+
+        .market-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fill, minmax(160px, 1fr));
+            gap: 16px;
+        }
+
+        .market-card {
+            background: var(--cream);
+            padding: 16px 18px;
+            border-radius: 12px;
+            border: 1px solid rgba(0, 0, 0, 0.04);
+            transition: var(--transition);
+            cursor: default;
+        }
+
+        .market-card:hover {
+            transform: translateY(-3px);
+            box-shadow: var(--shadow);
+        }
+
+        .market-card .symbol {
+            font-weight: 700;
+            font-size: 0.85rem;
+            font-family: var(--font-heading);
+        }
+
+        .market-card .price {
+            font-size: 1.1rem;
+            font-weight: 700;
+            margin: 4px 0 2px;
+        }
+
+        .market-card .change {
+            font-size: 0.8rem;
+            font-weight: 600;
+        }
+
+        .market-card .change.positive {
+            color: var(--emerald);
+        }
+
+        .market-card .change.negative {
+            color: #e74c3c;
+        }
+
+        .market-card .mini-chart {
+            height: 28px;
+            margin-top: 6px;
+        }
+
+        /* ============================================================
+                   FEATURES
+                   ============================================================ */
+        .features {
+            padding: 80px 0;
+        }
+
+        .section-label {
+            font-family: var(--font-heading);
+            text-transform: uppercase;
+            font-size: 0.7rem;
+            letter-spacing: 2px;
+            color: var(--golden);
+            font-weight: 600;
+            margin-bottom: 8px;
+        }
+
+        .section-title {
+            font-family: var(--font-heading);
+            font-size: 2.6rem;
+            font-weight: 700;
+            margin-bottom: 12px;
+            letter-spacing: -0.5px;
+        }
+
+        .section-sub {
+            color: var(--taupe);
+            max-width: 560px;
+            font-size: 1.05rem;
+        }
+
+        .features-grid {
+            display: grid;
+            grid-template-columns: repeat(3, 1fr);
+            gap: 30px;
+            margin-top: 48px;
+        }
+
+        .feature-card {
+            background: var(--white);
+            padding: 36px 30px;
+            border-radius: var(--radius);
+            box-shadow: var(--shadow);
+            border: 1px solid rgba(0, 0, 0, 0.04);
+            transition: var(--transition);
+        }
+
+        .feature-card:hover {
+            transform: translateY(-8px);
+            box-shadow: 0 30px 70px rgba(0, 0, 0, 0.08);
+        }
+
+        .feature-card .icon {
+            font-size: 2.2rem;
+            color: var(--golden);
+            margin-bottom: 16px;
+            display: inline-block;
+            background: rgba(212, 168, 83, 0.1);
+            padding: 12px;
+            border-radius: 12px;
+        }
+
+        .feature-card h3 {
+            font-family: var(--font-heading);
+            font-size: 1.1rem;
+            font-weight: 600;
+            margin-bottom: 8px;
+        }
+
+        .feature-card p {
+            color: var(--taupe);
+            font-size: 0.95rem;
+        }
+
+        /* ============================================================
+                   HOW IT WORKS
+                   ============================================================ */
+        .how-it-works {
+            padding: 80px 0;
+            background: var(--white);
+        }
+
+        .steps-grid {
+            display: grid;
+            grid-template-columns: repeat(3, 1fr);
+            gap: 40px;
+            margin-top: 48px;
+        }
+
+        .step {
+            text-align: center;
+        }
+
+        .step .step-number {
+            font-family: var(--font-heading);
+            font-size: 3rem;
+            font-weight: 800;
+            color: rgba(212, 168, 83, 0.2);
+            margin-bottom: 8px;
+        }
+
+        .step h3 {
+            font-family: var(--font-heading);
+            font-size: 1.2rem;
+            font-weight: 600;
+            margin-bottom: 8px;
+        }
+
+        .step p {
+            color: var(--taupe);
+            font-size: 0.95rem;
+            max-width: 280px;
+            margin: 0 auto;
+        }
+
+        .step .step-icon {
+            font-size: 2.5rem;
+            color: var(--golden);
+            margin-bottom: 12px;
+        }
+
+        /* ============================================================
+                   TESTIMONIALS
+                   ============================================================ */
+        .testimonials {
+            padding: 80px 0;
+            background: var(--cream);
+        }
+
+        .testimonial-grid {
+            display: grid;
+            grid-template-columns: repeat(3, 1fr);
+            gap: 30px;
+            margin-top: 48px;
+        }
+
+        .testimonial-card {
+            background: var(--white);
+            padding: 32px 28px;
+            border-radius: var(--radius);
+            box-shadow: var(--shadow);
+            border: 1px solid rgba(0, 0, 0, 0.04);
+            transition: var(--transition);
+        }
+
+        .testimonial-card:hover {
+            transform: translateY(-4px);
+        }
+
+        .testimonial-card .stars {
+            color: var(--golden);
+            margin-bottom: 12px;
+            font-size: 0.85rem;
+        }
+
+        .testimonial-card blockquote {
+            font-size: 0.95rem;
+            color: var(--charcoal);
+            font-style: italic;
+            margin-bottom: 16px;
+            line-height: 1.6;
+        }
+
+        .testimonial-card .author {
+            display: flex;
+            align-items: center;
+            gap: 14px;
+        }
+
+        .testimonial-card .avatar {
+            width: 48px;
+            height: 48px;
+            border-radius: 50%;
+            background: var(--golden);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-weight: 700;
+            font-size: 1.1rem;
+            color: var(--charcoal);
+            flex-shrink: 0;
+        }
+
+        .testimonial-card .author-info strong {
+            display: block;
+            font-size: 0.9rem;
+            font-weight: 600;
+        }
+
+        .testimonial-card .author-info span {
+            font-size: 0.8rem;
+            color: var(--taupe);
+        }
+
+        /* ============================================================
+                   CTA SECTION (DARK)
+                   ============================================================ */
+        .cta-dark {
+            padding: 100px 0;
+            background: var(--charcoal);
+            position: relative;
+            overflow: hidden;
+            text-align: center;
+        }
+
+        .cta-dark::before {
+            content: '';
+            position: absolute;
+            top: -50%;
+            right: -20%;
+            width: 600px;
+            height: 600px;
+            background: radial-gradient(circle, rgba(212, 168, 83, 0.06) 0%, transparent 70%);
+            pointer-events: none;
+        }
+
+        .cta-dark h2 {
+            font-family: var(--font-heading);
+            font-size: 2.8rem;
+            font-weight: 700;
+            color: var(--white);
+            margin-bottom: 12px;
+            position: relative;
+            z-index: 2;
+        }
+
+        .cta-dark p {
+            color: rgba(255, 255, 255, 0.6);
+            font-size: 1.1rem;
+            max-width: 520px;
+            margin: 0 auto 32px;
+            position: relative;
+            z-index: 2;
+        }
+
+        .cta-dark .btn-white {
+            position: relative;
+            z-index: 2;
+        }
+
+        /* ============================================================
+                   FAQ
+                   ============================================================ */
+        .faq {
+            padding: 80px 0;
+            background: var(--white);
+        }
+
+        .faq-grid {
+            max-width: 720px;
+            margin: 48px auto 0;
+        }
+
+        .faq-item {
+            border-bottom: 1px solid rgba(0, 0, 0, 0.06);
+            padding: 20px 0;
+        }
+
+        .faq-item:last-child {
+            border-bottom: none;
+        }
+
+        .faq-question {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            cursor: pointer;
+            font-family: var(--font-heading);
+            font-weight: 600;
+            font-size: 1.05rem;
+            transition: var(--transition);
+            user-select: none;
+        }
+
+        .faq-question:hover {
+            color: var(--golden);
+        }
+
+        .faq-question .faq-toggle {
+            font-size: 1.2rem;
+            transition: var(--transition);
+            color: var(--golden);
+        }
+
+        .faq-item.active .faq-toggle {
+            transform: rotate(45deg);
+        }
+
+        .faq-answer {
+            max-height: 0;
+            overflow: hidden;
+            transition: max-height 0.4s ease, padding 0.4s ease;
+            color: var(--taupe);
+            font-size: 0.95rem;
+        }
+
+        .faq-item.active .faq-answer {
+            max-height: 300px;
+            padding-top: 12px;
+        }
+
+        /* ============================================================
+                   FOOTER
+                   ============================================================ */
+        footer {
+            background: var(--charcoal);
+            padding: 60px 0 30px;
+            color: rgba(255, 255, 255, 0.6);
+        }
+
+        .footer-grid {
+            display: grid;
+            grid-template-columns: 2fr 1fr 1fr 1fr;
+            gap: 40px;
+            margin-bottom: 40px;
+        }
+
+        .footer-brand .logo {
+            color: var(--white);
+            font-size: 1.4rem;
+            margin-bottom: 12px;
+        }
+
+        .footer-brand p {
+            font-size: 0.9rem;
+            max-width: 280px;
+        }
+
+        .footer-grid h4 {
+            color: var(--white);
+            font-family: var(--font-heading);
+            font-size: 0.9rem;
+            font-weight: 600;
+            margin-bottom: 12px;
+        }
+
+        .footer-grid ul {
+            list-style: none;
+        }
+
+        .footer-grid ul li {
+            margin-bottom: 8px;
+        }
+
+        .footer-grid ul a {
+            font-size: 0.9rem;
+            transition: var(--transition);
+        }
+
+        .footer-grid ul a:hover {
+            color: var(--white);
+        }
+
+        .footer-bottom {
+            border-top: 1px solid rgba(255, 255, 255, 0.06);
+            padding-top: 24px;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            flex-wrap: wrap;
+            gap: 16px;
+            font-size: 0.75rem;
+        }
+
+        .footer-bottom .disclaimer {
+            color: rgba(255, 255, 255, 0.4);
+            font-size: 0.7rem;
+            max-width: 600px;
+        }
+
+        .footer-bottom .support-email {
+            color: var(--golden);
+        }
+
+        /* ============================================================
+                   RESPONSIVE
+                   ============================================================ */
+        @media (max-width: 1024px) {
+            .hero-grid {
+                grid-template-columns: 1fr;
+                text-align: center;
+            }
+            .hero-content p {
+                margin-left: auto;
+                margin-right: auto;
+            }
+            .hero-buttons {
+                justify-content: center;
+            }
+            .hero-stats {
+                justify-content: center;
+            }
+            .features-grid,
+            .testimonial-grid {
+                grid-template-columns: repeat(2, 1fr);
+            }
+            .steps-grid {
+                grid-template-columns: repeat(2, 1fr);
+            }
+            .footer-grid {
+                grid-template-columns: 1fr 1fr;
+            }
+        }
+
+        @media (max-width: 768px) {
+            .nav-links {
+                display: none;
+                flex-direction: column;
+                width: 100%;
+                background: var(--white);
+                padding: 24px;
+                border-radius: var(--radius);
+                margin-top: 12px;
+                box-shadow: var(--shadow);
+            }
+            .nav-links.open {
+                display: flex;
+            }
+            .menu-toggle {
+                display: block;
+            }
+            .nav-cta .btn-primary {
+                padding: 8px 20px;
+                font-size: 0.8rem;
+            }
+
+            .hero-content h1 {
+                font-size: 2.4rem;
+            }
+            .hero-stats {
+                gap: 24px;
+            }
+            .hero-stats .stat h3 {
+                font-size: 1.4rem;
+            }
+
+            .features-grid,
+            .testimonial-grid {
+                grid-template-columns: 1fr;
+            }
+            .steps-grid {
+                grid-template-columns: 1fr;
+            }
+            .footer-grid {
+                grid-template-columns: 1fr;
+            }
+
+            .section-title {
+                font-size: 2rem;
+            }
+            .cta-dark h2 {
+                font-size: 2rem;
+            }
+
+            .market-grid {
+                grid-template-columns: repeat(auto-fill, minmax(130px, 1fr));
+            }
+
+            .footer-bottom {
+                flex-direction: column;
+                text-align: center;
+            }
+        }
+
+        @media (max-width: 480px) {
+            .container {
+                padding: 0 16px;
+            }
+            .hero-content h1 {
+                font-size: 1.8rem;
+            }
+            .hero-buttons .btn-primary,
+            .hero-buttons .btn-outline {
+                width: 100%;
+                text-align: center;
+            }
+            .hero-card {
+                padding: 16px;
+            }
+            .market-grid {
+                grid-template-columns: repeat(auto-fill, minmax(100px, 1fr));
+            }
+        }
+    </style>
+</head>
+<body>
+
+    <!-- ============================================================
+    HEADER / NAVBAR
+    ============================================================ -->
+    <header id="header">
+        <div class="container">
+            <nav class="nav">
+                <div class="logo">
+                    <span class="vault-icon"><i class="fas fa-vault"></i></span>
+                    Trading<span>Vault</span>
+                </div>
+
+                <ul class="nav-links" id="navLinks">
+                    <li><a href="#markets">Markets</a></li>
+                    <li><a href="#features">Features</a></li>
+                    <li><a href="#how-it-works">How It Works</a></li>
+                    <li><a href="#testimonials">Reviews</a></li>
+                    <li><a href="#faq">FAQ</a></li>
+                </ul>
+
+                <div class="nav-cta">
+                    <a href="#cta" class="btn-primary">Get Started</a>
+                    <button class="menu-toggle" id="menuToggle" aria-label="Toggle menu">
+                        <i class="fas fa-bars"></i>
+                    </button>
+                </div>
+            </nav>
+        </div>
+    </header>
+
+    <!-- ============================================================
+    HERO
+    ============================================================ -->
+    <section class="hero" id="hero">
+        <div class="container">
+            <div class="hero-grid">
+                <!-- Left Content -->
+                <div class="hero-content fade-up">
+                    <div class="live-badge">
+                        <span class="dot"></span> Live Market Data · 24/7
+                    </div>
+                    <h1>
+                        Trade Smarter.<br />
+                        <span class="highlight">Move Faster.</span>
+                    </h1>
+                    <p>
+                        Multi-asset trading platform covering crypto, commodities,
+                        and stocks. Real-time data, institutional-grade tools,
+                        and bank-grade security.
+                    </p>
+
+                    <div class="hero-buttons">
+                        <a href="#cta" class="btn-primary">
+                            <i class="fas fa-rocket"></i> Start Trading
+                        </a>
+                        <a href="#markets" class="btn-outline">
+                            <i class="fas fa-chart-line"></i> View Markets
+                        </a>
+                    </div>
+
+                    <div class="hero-stats">
+                        <div class="stat">
+                            <h3>$2.8<span class="golden">B</span>+</h3>
+                            <p>Daily Volume</p>
+                        </div>
+                        <div class="stat">
+                            <h3>50<span class="golden">+</span></h3>
+                            <p>Assets Traded</p>
+                        </div>
+                        <div class="stat">
+                            <h3>99.9<span class="golden">%</span></h3>
+                            <p>Uptime</p>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Right Visual -->
+                <div class="hero-visual fade-up">
+                    <div class="hero-card">
+                        <div class="card-header">
+                            <h4><i class="fas fa-bitcoin-sign" style="color: var(--golden);"></i> BTC/USD</h4>
+                            <span class="change-positive" id="btcChange">+2.4%</span>
+                        </div>
+                        <div class="sparkline-container">
+                            <canvas id="btcSparkline"></canvas>
+                        </div>
+                        <div class="card-footer">
+                            <span><i class="fas fa-clock"></i> Real-time</span>
+                            <span><i class="fas fa-database"></i> 24h Vol: $32.4B</span>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- ============================================================
+    MARKET TICKER
+    ============================================================ -->
+    <section class="market-ticker" id="markets">
+        <div class="container">
+            <div class="ticker-label">
+                <i class="fas fa-circle" style="color: var(--emerald); font-size: 0.5rem; margin-right: 6px;"></i>
+                Live Market Data
+            </div>
+            <div class="market-grid" id="marketGrid">
+                <!-- Markets will be injected by JavaScript -->
+            </div>
+        </div>
+    </section>
+
+    <!-- ============================================================
+    FEATURES
+    ============================================================ -->
+    <section class="features" id="features">
+        <div class="container">
+            <span class="section-label">Features</span>
+            <h2 class="section-title fade-up">Built for the Modern Trader</h2>
+            <p class="section-sub fade-up">
+                Everything you need to trade with confidence — from real-time
+                analytics to institutional-grade security.
+            </p>
+
+            <div class="features-grid">
+                <div class="feature-card fade-up">
+                    <div class="icon"><i class="fas fa-chart-simple"></i></div>
+                    <h3>Real-Time Analytics</h3>
+                    <p>Live pricing, depth charts, and technical indicators across all asset classes — updated in milliseconds.</p>
+                </div>
+                <div class="feature-card fade-up">
+                    <div class="icon"><i class="fas fa-shield-halved"></i></div>
+                    <h3>Bank-Grade Security</h3>
+                    <p>256-bit encryption, cold storage for crypto assets, and multi-factor authentication to keep your funds safe.</p>
+                </div>
+                <div class="feature-card fade-up">
+                    <div class="icon"><i class="fas fa-globe"></i></div>
+                    <h3>Trade Anywhere</h3>
+                    <p>Web, mobile, and desktop platforms with seamless synchronization — trade from any device, anywhere.</p>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- ============================================================
+    HOW IT WORKS
+    ============================================================ -->
+    <section class="how-it-works" id="how-it-works">
+        <div class="container">
+            <span class="section-label">Getting Started</span>
+            <h2 class="section-title fade-up">How It Works</h2>
+            <p class="section-sub fade-up">
+                Get started in three simple steps — from sign-up to your first trade in minutes.
+            </p>
+
+            <div class="steps-grid">
+                <div class="step fade-up">
+                    <div class="step-icon"><i class="fas fa-user-plus"></i></div>
+                    <div class="step-number">01</div>
+                    <h3>Create Account</h3>
+                    <p>Sign up with your email and complete our quick verification process.</p>
+                </div>
+                <div class="step fade-up">
+                    <div class="step-icon"><i class="fas fa-wallet"></i></div>
+                    <div class="step-number">02</div>
+                    <h3>Fund Your Vault</h3>
+                    <p>Deposit funds via bank transfer, credit card, or crypto — we support multiple payment methods.</p>
+                </div>
+                <div class="step fade-up">
+                    <div class="step-icon"><i class="fas fa-arrow-trend-up"></i></div>
+                    <div class="step-number">03</div>
+                    <h3>Start Trading</h3>
+                    <p>Access live markets, place your first trade, and track your portfolio in real time.</p>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- ============================================================
+    AWARDS & RECOGNITION
+    ============================================================ -->
+    <section style="padding: 60px 0; background: var(--cream-dark);">
+        <div class="container">
+            <div style="text-align: center;">
+                <span class="section-label">Awards & Recognition</span>
+                <div style="display: flex; flex-wrap: wrap; justify-content: center; gap: 40px; margin-top: 24px;">
+                    <div style="background: var(--white); padding: 24px 32px; border-radius: var(--radius); box-shadow: var(--shadow); text-align: center; min-width: 200px;">
+                        <i class="fas fa-trophy" style="font-size: 2rem; color: var(--golden); margin-bottom: 8px;"></i>
+                        <h4 style="font-family: var(--font-heading); font-size: 0.9rem; font-weight: 600;">#1 Innovation Broker</h4>
+                        <p style="font-size: 0.8rem; color: var(--taupe);">2026 — StockBrokers.com</p>
+                    </div>
+                    <div style="background: var(--white); padding: 24px 32px; border-radius: var(--radius); box-shadow: var(--shadow); text-align: center; min-width: 200px;">
+                        <i class="fas fa-award" style="font-size: 2rem; color: var(--golden); margin-bottom: 8px;"></i>
+                        <h4 style="font-family: var(--font-heading); font-size: 0.9rem; font-weight: 600;">Broker of the Year</h4>
+                        <p style="font-size: 0.8rem; color: var(--taupe);">2025 — TradingView Awards</p>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- ============================================================
+    TESTIMONIALS
+    ============================================================ -->
+    <section class="testimonials" id="testimonials">
+        <div class="container">
+            <span class="section-label">Testimonials</span>
+            <h2 class="section-title fade-up">What Traders Say</h2>
+            <p class="section-sub fade-up">
+                Real reviews from real traders who trust Trading Vault.
+            </p>
+
+            <div class="testimonial-grid">
+                <div class="testimonial-card fade-up">
+                    <div class="stars"><i class="fas fa-star"></i><i class="fas fa-star"></i><i class="fas fa-star"></i><i class="fas fa-star"></i><i class="fas fa-star"></i></div>
+                    <blockquote>"The most intuitive trading platform I've ever used. Real-time data and lightning-fast execution — I've never looked back."</blockquote>
+                    <div class="author">
+                        <div class="avatar">JD</div>
+                        <div class="author-info">
+                            <strong>James D.</strong>
+                            <span>Active Trader, 4 years</span>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="testimonial-card fade-up">
+                    <div class="stars"><i class="fas fa-star"></i><i class="fas fa-star"></i><i class="fas fa-star"></i><i class="fas fa-star"></i><i class="fas fa-star"></i></div>
+                    <blockquote>"I've tried multiple platforms, but Trading Vault's security and ease of use set it apart. My go-to for crypto and commodities."</blockquote>
+                    <div class="author">
+                        <div class="avatar">SM</div>
+                        <div class="author-info">
+                            <strong>Sarah M.</strong>
+                            <span>Crypto Trader, 3 years</span>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="testimonial-card fade-up">
+                    <div class="stars"><i class="fas fa-star"></i><i class="fas fa-star"></i><i class="fas fa-star"></i><i class="fas fa-star"></i><i class="fas fa-star"></i></div>
+                    <blockquote>"From forex to gold to tech stocks — Trading Vault covers it all. The unified dashboard is a game-changer for portfolio management."</blockquote>
+                    <div class="author">
+                        <div class="avatar">RK</div>
+                        <div class="author-info">
+                            <strong>Robert K.</strong>
+                            <span>Multi-Asset Trader, 8 years</span>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- ============================================================
+    CTA SECTION (DARK)
+    ============================================================ -->
+    <section class="cta-dark" id="cta">
+        <div class="container">
+            <h2 class="fade-up">Ready to Unlock the Vault?</h2>
+            <p class="fade-up">
+                Join thousands of traders already accessing real-time market data
+                and institutional-grade tools. Start your journey today.
+            </p>
+            <a href="#" class="btn-white fade-up">
+                <i class="fas fa-key"></i> Get Started Now — It's Free
+            </a>
+            <p style="margin-top: 16px; font-size: 0.75rem; color: rgba(255,255,255,0.3);">
+                <i class="fas fa-lock"></i> No credit card required · Cancel anytime
+            </p>
+        </div>
+    </section>
+
+    <!-- ============================================================
+    FAQ
+    ============================================================ -->
+    <section class="faq" id="faq">
+        <div class="container">
+            <span class="section-label">FAQs</span>
+            <h2 class="section-title fade-up">Frequently Asked Questions</h2>
+            <p class="section-sub fade-up">
+                Everything you need to know about Trading Vault.
+            </p>
+
+            <div class="faq-grid">
+                <div class="faq-item active">
+                    <div class="faq-question" onclick="toggleFaq(this)">
+                        <span>Is Trading Vault secure?</span>
+                        <span class="faq-toggle"><i class="fas fa-plus"></i></span>
+                    </div>
+                    <div class="faq-answer">
+                        Absolutely. We use 256-bit encryption, cold storage for all crypto assets, and multi-factor authentication. We're fully compliant with industry security standards.
+                    </div>
+                </div>
+
+                <div class="faq-item">
+                    <div class="faq-question" onclick="toggleFaq(this)">
+                        <span>What fees does Trading Vault charge?</span>
+                        <span class="faq-toggle"><i class="fas fa-plus"></i></span>
+                    </div>
+                    <div class="faq-answer">
+                        We offer transparent, competitive pricing with spreads starting from 0.1% on major pairs. There are no hidden fees — what you see is what you get.
+                    </div>
+                </div>
+
+                <div class="faq-item">
+                    <div class="faq-question" onclick="toggleFaq(this)">
+                        <span>Can I trade on mobile?</span>
+                        <span class="faq-toggle"><i class="fas fa-plus"></i></span>
+                    </div>
+                    <div class="faq-answer">
+                        Yes. Trading Vault is fully responsive and also offers dedicated mobile apps for iOS and Android — trade anywhere, anytime.
+                    </div>
+                </div>
+
+                <div class="faq-item">
+                    <div class="faq-question" onclick="toggleFaq(this)">
+                        <span>What assets can I trade?</span>
+                        <span class="faq-toggle"><i class="fas fa-plus"></i></span>
+                    </div>
+                    <div class="faq-answer">
+                        You can trade cryptocurrencies (BTC, ETH, XRP, SOL, BNB, ADA), commodities (Gold, Oil), forex (EUR/USD, GBP/USD, JPY/USD), and major stocks.
+                    </div>
+                </div>
+
+                <div class="faq-item">
+                    <div class="faq-question" onclick="toggleFaq(this)">
+                        <span>How do I deposit and withdraw funds?</span>
+                        <span class="faq-toggle"><i class="fas fa-plus"></i></span>
+                    </div>
+                    <div class="faq-answer">
+                        We support multiple payment methods including bank wire transfers, credit/debit cards, and crypto deposits. Withdrawals are processed within 24 hours.
+                    </div>
+                </div>
+
+                <div class="faq-item">
+                    <div class="faq-question" onclick="toggleFaq(this)">
+                        <span>Is there a demo account available?</span>
+                        <span class="faq-toggle"><i class="fas fa-plus"></i></span>
+                    </div>
+                    <div class="faq-answer">
+                        Yes. We offer a free demo account with $100,000 virtual funds so you can practice and test strategies risk-free before going live.
+                    </div>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- ============================================================
+    FOOTER
+    ============================================================ -->
+    <footer>
+        <div class="container">
+            <div class="footer-grid">
+                <div class="footer-brand">
+                    <div class="logo">
+                        <span class="vault-icon"><i class="fas fa-vault"></i></span>
+                        Trading<span>Vault</span>
+                    </div>
+                    <p>Multi-asset trading platform covering crypto, commodities, and stocks with real-time data and bank-grade security.</p>
+                </div>
+                <div>
+                    <h4>Platform</h4>
+                    <ul>
+                        <li><a href="#markets">Markets</a></li>
+                        <li><a href="#features">Features</a></li>
+                        <li><a href="#how-it-works">How It Works</a></li>
+                        <li><a href="#">Pricing</a></li>
+                    </ul>
+                </div>
+                <div>
+                    <h4>Support</h4>
+                    <ul>
+                        <li><a href="mailto:supporttradingvault@gmail.com">supporttradingvault@gmail.com</a></li>
+                        <li><a href="#faq">FAQ</a></li>
+                        <li><a href="#">Help Center</a></li>
+                    </ul>
+                </div>
+                <div>
+                    <h4>Legal</h4>
+                    <ul>
+                        <li><a href="#">Privacy Policy</a></li>
+                        <li><a href="#">Terms of Service</a></li>
+                        <li><a href="#">Risk Disclosure</a></li>
+                    </ul>
+                </div>
+            </div>
+
+            <div class="footer-bottom">
+                <span>&copy; 2026 Trading Vault. All rights reserved.</span>
+                <span class="disclaimer">
+                    <strong>Risk Warning:</strong> Trading cryptocurrencies, commodities, and forex carries a high level of risk and may not be suitable for all investors. Please ensure you understand the risks involved.
+                </span>
+                <span class="support-email">
+                    <i class="fas fa-envelope"></i> supporttradingvault@gmail.com
+                </span>
+            </div>
+        </div>
+    </footer>
+
+    <!-- ============================================================
+    JAVASCRIPT
+    ============================================================ -->
+    <script>
+        // ============================================
+        // MOBILE MENU TOGGLE
+        // ============================================
+        document.getElementById('menuToggle').addEventListener('click', function() {
+            document.getElementById('navLinks').classList.toggle('open');
+        });
+
+        // ============================================
+        // NAVBAR SCROLL EFFECT
+        // ============================================
+        window.addEventListener('scroll', function() {
+            const header = document.getElementById('header');
+            if (window.scrollY > 50) {
+                header.classList.add('scrolled');
+            } else {
+                header.classList.remove('scrolled');
+            }
+        });
+
+        // ============================================
+        // SCROLL ANIMATIONS (Intersection Observer)
+        // ============================================
+        const fadeElements = document.querySelectorAll('.fade-up');
+        const observer = new IntersectionObserver((entries) => {
+            entries.forEach(entry => {
+                if (entry.isIntersecting) {
+                    entry.target.classList.add('visible');
+                }
+            });
+        }, {
+            threshold: 0.1,
+            rootMargin: '0px 0px -40px 0px'
+        });
+
+        fadeElements.forEach(el => observer.observe(el));
+
+        // ============================================
+        // FAQ TOGGLE
+        // ============================================
+        function toggleFaq(element) {
+            const item = element.closest('.faq-item');
+            const isActive = item.classList.contains('active');
+
+            // Close all FAQ items
+            document.querySelectorAll('.faq-item').forEach(el => {
+                el.classList.remove('active');
+            });
+
+            // If it wasn't active, open it
+            if (!isActive) {
+                item.classList.add('active');
+            }
+        }
+
+        // ============================================
+        // MARKET DATA
+        // ============================================
+        const markets = [
+            { symbol: 'BTC', name: 'Bitcoin', price: 67234, change: 2.4, positive: true },
+            { symbol: 'ETH', name: 'Ethereum', price: 3456, change: 1.8, positive: true },
+            { symbol: 'XRP', name: 'Ripple', price: 0.612, change: -0.3, positive: false },
+            { symbol: 'ADA', name: 'Cardano', price: 0.452, change: 3.1, positive: true },
+            { symbol: 'SOL', name: 'Solana', price: 172.5, change: 5.2, positive: true },
+            { symbol: 'BNB', name: 'BNB', price: 598.2, change: 0.9, positive: true },
+            { symbol: 'GOLD', name: 'Gold', price: 2350.4, change: 0.6, positive: true },
+            { symbol: 'OIL', name: 'Crude Oil', price: 82.3, change: -1.2, positive: false },
+            { symbol: 'EUR/USD', name: 'EUR/USD', price: 1.0872, change: 0.4, positive: true },
+            { symbol: 'GBP/USD', name: 'GBP/USD', price: 1.2624, change: -0.2, positive: false },
+            { symbol: 'JPY/USD', name: 'JPY/USD', price: 0.00672, change: 0.8, positive: true }
+        ];
+
+        const marketGrid = document.getElementById('marketGrid');
+
+        markets.forEach(m => {
+            const card = document.createElement('div');
+            card.className = 'market-card';
+            card.innerHTML = `
+                        <div class="symbol">${m.symbol}</div>
+                        <div class="price">$${typeof m.price === 'number' && m.price > 100 ? m.price.toLocaleString() : m.price}</div>
+                        <div class="change ${m.positive ? 'positive' : 'negative'}">
+                            ${m.positive ? '+' : ''}${m.change}%
+                        </div>
+                        <div class="mini-chart">
+                            <canvas id="spark-${m.symbol.replace('/', '')}"></canvas>
+                        </div>
+                    `;
+            marketGrid.appendChild(card);
+        });
+
+        // ============================================
+        // SPARKLINE CHARTS (using Chart.js)
+        // ============================================
+        function generateSparklineData(basePrice, volatility) {
+            const data = [];
+            let price = basePrice;
+            for (let i = 0; i < 20; i++) {
+                const change = (Math.random() - 0.5) * volatility * 2;
+                price = Math.max(price + change, price * 0.7);
+                data.push(price);
+            }
+            return data;
+        }
+
+        // Main BTC sparkline in hero
+        const btcData = generateSparklineData(67234, 0.03);
+        new Chart(document.getElementById('btcSparkline'), {
+            type: 'line',
+            data: {
+                labels: btcData.map((_, i) => i),
+                datasets: [{
+                    data: btcData,
+                    borderColor: '#d4a853',
+                    borderWidth: 2,
+                    pointRadius: 0,
+                    tension: 0.4,
+                    fill: false
+                }]
+            },
+            options: {
+                responsive: true,
+                maintainAspectRatio: false,
+                plugins: { legend: { display: false } },
+                scales: {
+                    x: { display: false },
+                    y: { display: false }
+                }
+            }
+        });
+
+        // Sparklines for market grid
+        setTimeout(() => {
+            document.querySelectorAll('.mini-chart canvas').forEach(canvas => {
+                const id = canvas.id;
+                if (!id) return;
+                const symbol = id.replace('spark-', '');
+                const market = markets.find(m => m.symbol.replace('/', '') === symbol);
+                if (!market) return;
+
+                const data = generateSparklineData(market.price, 0.02);
+                new Chart(canvas, {
+                    type: 'line',
+                    data: {
+                        labels: data.map((_, i) => i),
+                        datasets: [{
+                            data: data,
+                            borderColor: market.positive ? '#2ecc71' : '#e74c3c',
+                            borderWidth: 1.5,
+                            pointRadius: 0,
+                            tension: 0.4,
+                            fill: false
+                        }]
+                    },
+                    options: {
+                        responsive: true,
+                        maintainAspectRatio: false,
+                        plugins: { legend: { display: false } },
+                        scales: {
+                            x: { display: false },
+                            y: { display: false }
+                        }
+                    }
+                });
+            });
+        }, 300);
+
+        // ============================================
+        // UPDATE BTC PRICE IN HERO (simulated)
+        // ============================================
+        function updateBTC() {
+            const changeEl = document.getElementById('btcChange');
+            const currentPrice = 67234 + (Math.random() - 0.5) * 200;
+            const change = (Math.random() - 0.4) * 3;
+            changeEl.textContent = (change >= 0 ? '+' : '') + change.toFixed(1) + '%';
+            changeEl.className = change >= 0 ? 'change-positive' : 'change-negative';
+        }
+        setInterval(updateBTC, 5000);
+    </script>
+
+</body>
+</html>

@@ -1,0 +1,2531 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Trading Vault — Market Analytics</title>
+    <!-- Font Awesome Icons -->
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.0/css/all.min.css" />
+    <!-- Google Fonts -->
+    <link href="https://fonts.googleapis.com/css2?family=Syne:wght@400;500;600;700;800&family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet" />
+    <!-- Chart.js -->
+    <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.0/dist/chart.umd.min.js">
+    </script>
+    <style>
+        /* ============================================================
+                   STYLE SYSTEM
+                   ============================================================ */
+        :root {
+            --golden: #d4a853;
+            --golden-light: #e8c97a;
+            --golden-dark: #b8923a;
+            --emerald: #2ecc71;
+            --emerald-dark: #27ae60;
+            --red: #e74c3c;
+            --cream: #faf8f4;
+            --cream-dark: #f0ede6;
+            --charcoal: #1a1a1a;
+            --charcoal-light: #2d2d2d;
+            --taupe: #8a7a6a;
+            --taupe-light: #b0a090;
+            --white: #ffffff;
+            --shadow: 0 20px 60px rgba(0, 0, 0, 0.08);
+            --shadow-dark: 0 20px 60px rgba(0, 0, 0, 0.3);
+            --radius: 16px;
+            --radius-sm: 10px;
+            --transition: all 0.3s cubic-bezier(0.25, 0.46, 0.45, 0.94);
+            --font-heading: 'Syne', sans-serif;
+            --font-body: 'Inter', sans-serif;
+        }
+
+        /* ============================================================
+                   RESET & BASE
+                   ============================================================ */
+        *,
+        *::before,
+        *::after {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        html {
+            scroll-behavior: smooth;
+        }
+
+        body {
+            font-family: var(--font-body);
+            background: var(--cream);
+            color: var(--charcoal);
+            line-height: 1.7;
+            -webkit-font-smoothing: antialiased;
+        }
+
+        a {
+            text-decoration: none;
+            color: inherit;
+        }
+
+        .container {
+            max-width: 1280px;
+            margin: 0 auto;
+            padding: 0 24px;
+        }
+
+        /* ============================================================
+                   BUTTONS
+                   ============================================================ */
+        .btn-primary {
+            display: inline-block;
+            background: var(--golden);
+            color: var(--charcoal);
+            font-family: var(--font-heading);
+            font-weight: 700;
+            font-size: 0.95rem;
+            padding: 14px 36px;
+            border-radius: 50px;
+            border: none;
+            cursor: pointer;
+            transition: var(--transition);
+            text-align: center;
+            letter-spacing: 0.3px;
+        }
+
+        .btn-primary:hover {
+            background: var(--golden-dark);
+            transform: translateY(-2px);
+            box-shadow: 0 12px 30px rgba(212, 168, 83, 0.35);
+        }
+
+        .btn-outline {
+            display: inline-block;
+            background: transparent;
+            color: var(--charcoal);
+            font-family: var(--font-heading);
+            font-weight: 600;
+            font-size: 0.95rem;
+            padding: 14px 36px;
+            border-radius: 50px;
+            border: 2px solid var(--charcoal);
+            cursor: pointer;
+            transition: var(--transition);
+            text-align: center;
+        }
+
+        .btn-outline:hover {
+            background: var(--charcoal);
+            color: var(--white);
+        }
+
+        .btn-sm {
+            padding: 8px 20px;
+            font-size: 0.8rem;
+        }
+
+        /* ============================================================
+                   NAVBAR
+                   ============================================================ */
+        header {
+            position: fixed;
+            top: 0;
+            left: 0;
+            right: 0;
+            z-index: 1000;
+            padding: 16px 0;
+            transition: var(--transition);
+            background: rgba(255, 255, 255, 0.92);
+            backdrop-filter: blur(16px);
+            box-shadow: 0 4px 30px rgba(0, 0, 0, 0.06);
+        }
+
+        .nav {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            flex-wrap: wrap;
+            gap: 16px;
+        }
+
+        .logo {
+            font-family: var(--font-heading);
+            font-size: 1.5rem;
+            font-weight: 800;
+            letter-spacing: -0.5px;
+            display: flex;
+            align-items: center;
+            gap: 10px;
+            color: var(--charcoal);
+        }
+
+        .logo .vault-icon {
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            background: var(--golden);
+            color: var(--charcoal);
+            width: 36px;
+            height: 36px;
+            border-radius: 10px;
+            font-size: 1rem;
+        }
+
+        .logo span {
+            color: var(--golden);
+        }
+
+        .nav-links {
+            display: flex;
+            align-items: center;
+            gap: 28px;
+            list-style: none;
+            font-weight: 500;
+            font-size: 0.9rem;
+        }
+
+        .nav-links a {
+            color: var(--charcoal);
+            opacity: 0.6;
+            transition: var(--transition);
+            position: relative;
+        }
+
+        .nav-links a::after {
+            content: '';
+            position: absolute;
+            bottom: -4px;
+            left: 0;
+            width: 0;
+            height: 2px;
+            background: var(--golden);
+            transition: var(--transition);
+        }
+
+        .nav-links a:hover {
+            opacity: 1;
+        }
+
+        .nav-links a:hover::after {
+            width: 100%;
+        }
+
+        .nav-links a.active {
+            opacity: 1;
+            font-weight: 600;
+        }
+
+        .nav-links a.active::after {
+            width: 100%;
+        }
+
+        .nav-cta {
+            display: flex;
+            align-items: center;
+            gap: 12px;
+        }
+
+        .nav-cta .btn-primary {
+            padding: 10px 24px;
+            font-size: 0.8rem;
+        }
+
+        .menu-toggle {
+            display: none;
+            font-size: 1.5rem;
+            cursor: pointer;
+            color: var(--charcoal);
+            background: none;
+            border: none;
+        }
+
+        /* ============================================================
+                   BREADCRUMB
+                   ============================================================ */
+        .breadcrumb {
+            padding: 100px 0 20px;
+            font-size: 0.8rem;
+            color: var(--taupe);
+        }
+
+        .breadcrumb a {
+            color: var(--taupe);
+            transition: var(--transition);
+        }
+
+        .breadcrumb a:hover {
+            color: var(--golden);
+        }
+
+        .breadcrumb .separator {
+            margin: 0 8px;
+            opacity: 0.3;
+        }
+
+        .breadcrumb .current {
+            color: var(--charcoal);
+            font-weight: 500;
+        }
+
+        /* ============================================================
+                   TYPE HERO
+                   ============================================================ */
+        .type-hero {
+            padding: 20px 0 40px;
+        }
+
+        .type-hero .hero-content {
+            display: grid;
+            grid-template-columns: 1fr auto;
+            gap: 40px;
+            align-items: start;
+        }
+
+        .type-hero .hero-left .type-badge {
+            display: inline-flex;
+            align-items: center;
+            gap: 10px;
+            padding: 8px 20px;
+            border-radius: 50px;
+            font-weight: 600;
+            font-size: 0.85rem;
+            margin-bottom: 16px;
+        }
+
+        .type-hero .hero-left .type-badge.crypto {
+            background: rgba(212, 168, 83, 0.15);
+            color: var(--golden-dark);
+        }
+
+        .type-hero .hero-left .type-badge.forex {
+            background: rgba(46, 204, 113, 0.15);
+            color: var(--emerald-dark);
+        }
+
+        .type-hero .hero-left .type-badge.commodities {
+            background: rgba(138, 122, 106, 0.15);
+            color: var(--taupe);
+        }
+
+        .type-hero .hero-left h1 {
+            font-family: var(--font-heading);
+            font-size: 2.8rem;
+            font-weight: 700;
+            letter-spacing: -0.5px;
+            margin-bottom: 8px;
+        }
+
+        .type-hero .hero-left .subtitle {
+            color: var(--taupe);
+            font-size: 1.05rem;
+            max-width: 480px;
+            margin-bottom: 24px;
+        }
+
+        .type-hero .hero-left .type-stats {
+            display: flex;
+            gap: 40px;
+            flex-wrap: wrap;
+        }
+
+        .type-hero .hero-left .type-stats .stat-item .stat-label {
+            font-size: 0.7rem;
+            text-transform: uppercase;
+            letter-spacing: 0.5px;
+            color: var(--taupe);
+            font-weight: 600;
+        }
+
+        .type-hero .hero-left .type-stats .stat-item .stat-value {
+            font-family: var(--font-heading);
+            font-size: 1.4rem;
+            font-weight: 700;
+        }
+
+        .type-hero .hero-left .type-stats .stat-item .stat-value .green {
+            color: var(--emerald);
+        }
+
+        .type-hero .hero-left .type-stats .stat-item .stat-value .red {
+            color: var(--red);
+        }
+
+        /* Hero right - quick stats cards */
+        .type-hero .hero-right {
+            display: grid;
+            grid-template-columns: repeat(3, 1fr);
+            gap: 16px;
+            min-width: 280px;
+        }
+
+        .type-hero .hero-right .quick-stat {
+            background: var(--white);
+            padding: 20px 18px;
+            border-radius: var(--radius-sm);
+            box-shadow: var(--shadow);
+            border: 1px solid rgba(0, 0, 0, 0.04);
+            text-align: center;
+        }
+
+        .type-hero .hero-right .quick-stat .qs-label {
+            font-size: 0.6rem;
+            text-transform: uppercase;
+            letter-spacing: 0.5px;
+            color: var(--taupe);
+            font-weight: 600;
+        }
+
+        .type-hero .hero-right .quick-stat .qs-value {
+            font-family: var(--font-heading);
+            font-size: 1.1rem;
+            font-weight: 700;
+            margin-top: 4px;
+        }
+
+        /* ============================================================
+                   ADVANCED CHART
+                   ============================================================ */
+        .chart-section {
+            padding: 24px 0 32px;
+        }
+
+        .chart-container {
+            background: var(--white);
+            border-radius: var(--radius);
+            padding: 24px;
+            box-shadow: var(--shadow);
+            border: 1px solid rgba(0, 0, 0, 0.04);
+        }
+
+        .chart-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            flex-wrap: wrap;
+            gap: 16px;
+            margin-bottom: 20px;
+        }
+
+        .chart-header .chart-title {
+            display: flex;
+            align-items: center;
+            gap: 12px;
+            flex-wrap: wrap;
+        }
+
+        .chart-header .chart-title h3 {
+            font-family: var(--font-heading);
+            font-size: 1.1rem;
+            font-weight: 600;
+        }
+
+        .chart-header .chart-title .asset-select {
+            padding: 6px 14px;
+            border-radius: 50px;
+            border: 1px solid rgba(0, 0, 0, 0.08);
+            background: var(--cream);
+            font-family: var(--font-body);
+            font-size: 0.85rem;
+            cursor: pointer;
+            outline: none;
+            transition: var(--transition);
+        }
+
+        .chart-header .chart-title .asset-select:focus {
+            border-color: var(--golden);
+        }
+
+        .chart-timeframes {
+            display: flex;
+            gap: 4px;
+            flex-wrap: wrap;
+        }
+
+        .chart-timeframes button {
+            padding: 6px 14px;
+            border-radius: 50px;
+            border: none;
+            background: transparent;
+            font-family: var(--font-body);
+            font-size: 0.75rem;
+            font-weight: 500;
+            color: var(--taupe);
+            cursor: pointer;
+            transition: var(--transition);
+        }
+
+        .chart-timeframes button:hover {
+            background: rgba(0, 0, 0, 0.04);
+        }
+
+        .chart-timeframes button.active {
+            background: var(--golden);
+            color: var(--charcoal);
+            font-weight: 600;
+        }
+
+        .chart-wrapper {
+            width: 100%;
+            height: 380px;
+            position: relative;
+        }
+
+        .chart-legend {
+            display: flex;
+            gap: 20px;
+            margin-bottom: 12px;
+            font-size: 0.75rem;
+        }
+
+        .chart-legend .legend-item {
+            display: flex;
+            align-items: center;
+            gap: 6px;
+        }
+
+        .chart-legend .legend-dot {
+            width: 10px;
+            height: 10px;
+            border-radius: 50%;
+            display: inline-block;
+        }
+
+        .chart-legend .legend-dot.price {
+            background: var(--golden);
+        }
+
+        .chart-legend .legend-dot.ma {
+            background: var(--golden);
+            border: 2px dashed var(--golden-dark);
+            background: transparent;
+        }
+
+        .chart-legend .legend-dot.volume {
+            background: rgba(0, 0, 0, 0.15);
+        }
+
+        /* ============================================================
+                   PERFORMANCE TABLE
+                   ============================================================ */
+        .performance-section {
+            padding: 32px 0;
+        }
+
+        .section-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            flex-wrap: wrap;
+            gap: 16px;
+            margin-bottom: 20px;
+        }
+
+        .section-header h2 {
+            font-family: var(--font-heading);
+            font-size: 1.6rem;
+            font-weight: 700;
+        }
+
+        .section-header .view-all {
+            color: var(--golden);
+            font-weight: 600;
+            font-size: 0.9rem;
+            transition: var(--transition);
+        }
+
+        .section-header .view-all:hover {
+            color: var(--golden-dark);
+        }
+
+        .table-container {
+            background: var(--white);
+            border-radius: var(--radius);
+            overflow: hidden;
+            box-shadow: var(--shadow);
+            border: 1px solid rgba(0, 0, 0, 0.04);
+        }
+
+        .table-wrapper {
+            overflow-x: auto;
+            -webkit-overflow-scrolling: touch;
+        }
+
+        table {
+            width: 100%;
+            border-collapse: collapse;
+            font-size: 0.9rem;
+        }
+
+        thead {
+            background: var(--cream-dark);
+            border-bottom: 1px solid rgba(0, 0, 0, 0.04);
+        }
+
+        thead th {
+            padding: 12px 16px;
+            text-align: left;
+            font-weight: 600;
+            font-size: 0.7rem;
+            text-transform: uppercase;
+            letter-spacing: 0.5px;
+            color: var(--taupe);
+            white-space: nowrap;
+        }
+
+        tbody tr {
+            border-bottom: 1px solid rgba(0, 0, 0, 0.03);
+            transition: var(--transition);
+        }
+
+        tbody tr:last-child {
+            border-bottom: none;
+        }
+
+        tbody tr:hover {
+            background: rgba(212, 168, 83, 0.04);
+        }
+
+        tbody td {
+            padding: 10px 16px;
+            vertical-align: middle;
+        }
+
+        .asset-cell {
+            display: flex;
+            align-items: center;
+            gap: 12px;
+        }
+
+        .asset-cell .asset-icon {
+            width: 32px;
+            height: 32px;
+            border-radius: 50%;
+            background: var(--cream-dark);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-weight: 700;
+            font-size: 0.7rem;
+            color: var(--taupe);
+            flex-shrink: 0;
+        }
+
+        .asset-cell .asset-name {
+            font-weight: 500;
+        }
+
+        .asset-cell .asset-symbol {
+            font-size: 0.75rem;
+            color: var(--taupe);
+        }
+
+        .change-positive {
+            color: var(--emerald);
+            font-weight: 600;
+        }
+
+        .change-negative {
+            color: var(--red);
+            font-weight: 600;
+        }
+
+        .range-bar {
+            display: flex;
+            align-items: center;
+            gap: 8px;
+            font-size: 0.75rem;
+            color: var(--taupe);
+        }
+
+        .range-bar .bar-track {
+            width: 80px;
+            height: 4px;
+            background: var(--cream-dark);
+            border-radius: 4px;
+            position: relative;
+            overflow: hidden;
+        }
+
+        .range-bar .bar-track .bar-fill {
+            height: 100%;
+            border-radius: 4px;
+            background: var(--golden);
+        }
+
+        /* ============================================================
+                   TOP MOVERS
+                   ============================================================ */
+        .movers-section {
+            padding: 32px 0;
+        }
+
+        .movers-grid {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 30px;
+        }
+
+        .movers-column h3 {
+            font-family: var(--font-heading);
+            font-size: 1.1rem;
+            font-weight: 600;
+            margin-bottom: 16px;
+            display: flex;
+            align-items: center;
+            gap: 8px;
+        }
+
+        .movers-column .mover-card {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            padding: 14px 18px;
+            background: var(--white);
+            border-radius: var(--radius-sm);
+            border: 1px solid rgba(0, 0, 0, 0.04);
+            margin-bottom: 10px;
+            transition: var(--transition);
+            box-shadow: var(--shadow);
+        }
+
+        .movers-column .mover-card:hover {
+            transform: translateX(4px);
+        }
+
+        .movers-column .mover-card .mover-left {
+            display: flex;
+            align-items: center;
+            gap: 12px;
+        }
+
+        .movers-column .mover-card .mover-left .mover-rank {
+            font-weight: 700;
+            color: var(--taupe);
+            font-size: 0.8rem;
+            width: 24px;
+        }
+
+        .movers-column .mover-card .mover-left .mover-info .mover-symbol {
+            font-weight: 600;
+        }
+
+        .movers-column .mover-card .mover-left .mover-info .mover-name {
+            font-size: 0.75rem;
+            color: var(--taupe);
+        }
+
+        .movers-column .mover-card .mover-right {
+            text-align: right;
+        }
+
+        .movers-column .mover-card .mover-right .mover-price {
+            font-weight: 500;
+        }
+
+        .movers-column .mover-card .mover-right .mover-change {
+            font-weight: 600;
+            font-size: 0.85rem;
+        }
+
+        .movers-column .mover-card .mover-right .mover-change .arrow {
+            margin-right: 4px;
+        }
+
+        /* ============================================================
+                   MARKET INSIGHTS
+                   ============================================================ */
+        .insights-section {
+            padding: 32px 0 60px;
+        }
+
+        .insights-grid {
+            display: grid;
+            grid-template-columns: repeat(3, 1fr);
+            gap: 24px;
+        }
+
+        .insight-card {
+            background: var(--white);
+            padding: 24px;
+            border-radius: var(--radius);
+            box-shadow: var(--shadow);
+            border: 1px solid rgba(0, 0, 0, 0.04);
+        }
+
+        .insight-card h4 {
+            font-family: var(--font-heading);
+            font-size: 0.9rem;
+            font-weight: 600;
+            margin-bottom: 16px;
+            display: flex;
+            align-items: center;
+            gap: 8px;
+        }
+
+        .insight-card .gauge-container {
+            display: flex;
+            justify-content: space-around;
+            align-items: center;
+        }
+
+        .insight-card .gauge {
+            text-align: center;
+        }
+
+        .insight-card .gauge svg {
+            transform: rotate(-90deg);
+        }
+
+        .insight-card .gauge .gauge-value {
+            font-family: var(--font-heading);
+            font-size: 1.4rem;
+            font-weight: 700;
+            margin-top: 4px;
+        }
+
+        .insight-card .gauge .gauge-label {
+            font-size: 0.7rem;
+            color: var(--taupe);
+            text-transform: uppercase;
+            letter-spacing: 0.5px;
+        }
+
+        .insight-card .dominance-list .dom-item {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            padding: 6px 0;
+            border-bottom: 1px solid rgba(0, 0, 0, 0.04);
+            font-size: 0.85rem;
+        }
+
+        .insight-card .dominance-list .dom-item:last-child {
+            border-bottom: none;
+        }
+
+        .insight-card .dominance-list .dom-item .dom-bar {
+            flex: 1;
+            height: 4px;
+            background: var(--cream-dark);
+            border-radius: 4px;
+            margin: 0 12px;
+            overflow: hidden;
+        }
+
+        .insight-card .dominance-list .dom-item .dom-bar .dom-fill {
+            height: 100%;
+            border-radius: 4px;
+            background: var(--golden);
+        }
+
+        .insight-card .sector-table .sector-row {
+            display: flex;
+            justify-content: space-between;
+            padding: 6px 0;
+            border-bottom: 1px solid rgba(0, 0, 0, 0.04);
+            font-size: 0.85rem;
+        }
+
+        .insight-card .sector-table .sector-row:last-child {
+            border-bottom: none;
+        }
+
+        .insight-card .sector-table .sector-row .sector-change {
+            font-weight: 600;
+        }
+
+        .insight-card .sd-item {
+            display: flex;
+            justify-content: space-between;
+            padding: 8px 0;
+            border-bottom: 1px solid rgba(0, 0, 0, 0.04);
+            font-size: 0.85rem;
+        }
+
+        .insight-card .sd-item:last-child {
+            border-bottom: none;
+        }
+
+        .insight-card .sd-item .sd-trend {
+            font-weight: 600;
+        }
+
+        .insight-card .quick-stats-list .qs-item {
+            display: flex;
+            justify-content: space-between;
+            padding: 6px 0;
+            border-bottom: 1px solid rgba(0, 0, 0, 0.04);
+            font-size: 0.85rem;
+        }
+
+        .insight-card .quick-stats-list .qs-item:last-child {
+            border-bottom: none;
+        }
+
+        .insight-card .quick-stats-list .qs-item .qs-label {
+            color: var(--taupe);
+        }
+
+        .insight-card .quick-stats-list .qs-item .qs-value {
+            font-weight: 600;
+        }
+
+        /* ============================================================
+                   CROSS-NAVIGATION
+                   ============================================================ */
+        .cross-nav {
+            padding: 40px 0 60px;
+            border-top: 1px solid rgba(0, 0, 0, 0.04);
+        }
+
+        .cross-nav h3 {
+            font-family: var(--font-heading);
+            font-size: 1.2rem;
+            font-weight: 600;
+            text-align: center;
+            margin-bottom: 24px;
+        }
+
+        .cross-nav .cross-grid {
+            display: grid;
+            grid-template-columns: repeat(3, 1fr);
+            gap: 20px;
+            max-width: 800px;
+            margin: 0 auto;
+        }
+
+        .cross-nav .cross-card {
+            background: var(--white);
+            padding: 24px;
+            border-radius: var(--radius-sm);
+            box-shadow: var(--shadow);
+            border: 1px solid rgba(0, 0, 0, 0.04);
+            text-align: center;
+            transition: var(--transition);
+            cursor: pointer;
+        }
+
+        .cross-nav .cross-card:hover {
+            transform: translateY(-4px);
+            border-color: var(--golden);
+        }
+
+        .cross-nav .cross-card .cross-icon {
+            font-size: 1.8rem;
+            margin-bottom: 8px;
+        }
+
+        .cross-nav .cross-card .cross-name {
+            font-weight: 600;
+        }
+
+        .cross-nav .cross-card .cross-desc {
+            font-size: 0.8rem;
+            color: var(--taupe);
+        }
+
+        /* ============================================================
+                   ERROR / NOT FOUND
+                   ============================================================ */
+        .not-found {
+            padding: 160px 0 100px;
+            text-align: center;
+        }
+
+        .not-found .nf-icon {
+            font-size: 4rem;
+            color: var(--taupe);
+            margin-bottom: 16px;
+            opacity: 0.3;
+        }
+
+        .not-found h1 {
+            font-family: var(--font-heading);
+            font-size: 2.4rem;
+            font-weight: 700;
+            margin-bottom: 8px;
+        }
+
+        .not-found p {
+            color: var(--taupe);
+            margin-bottom: 24px;
+        }
+
+        /* ============================================================
+                   FOOTER
+                   ============================================================ */
+        footer {
+            background: var(--charcoal);
+            padding: 50px 0 24px;
+            color: rgba(255, 255, 255, 0.6);
+        }
+
+        .footer-grid {
+            display: grid;
+            grid-template-columns: 2fr 1fr 1fr 1fr;
+            gap: 40px;
+            margin-bottom: 32px;
+        }
+
+        .footer-brand .logo {
+            color: var(--white);
+            font-size: 1.3rem;
+            margin-bottom: 10px;
+        }
+
+        .footer-brand p {
+            font-size: 0.85rem;
+            max-width: 260px;
+        }
+
+        .footer-grid h4 {
+            color: var(--white);
+            font-family: var(--font-heading);
+            font-size: 0.85rem;
+            font-weight: 600;
+            margin-bottom: 10px;
+        }
+
+        .footer-grid ul {
+            list-style: none;
+        }
+
+        .footer-grid ul li {
+            margin-bottom: 6px;
+        }
+
+        .footer-grid ul a {
+            font-size: 0.85rem;
+            transition: var(--transition);
+        }
+
+        .footer-grid ul a:hover {
+            color: var(--white);
+        }
+
+        .footer-bottom {
+            border-top: 1px solid rgba(255, 255, 255, 0.06);
+            padding-top: 20px;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            flex-wrap: wrap;
+            gap: 12px;
+            font-size: 0.7rem;
+        }
+
+        .footer-bottom .disclaimer {
+            color: rgba(255, 255, 255, 0.35);
+            max-width: 500px;
+        }
+
+        .footer-bottom .support-email {
+            color: var(--golden);
+        }
+
+        /* ============================================================
+                   RESPONSIVE
+                   ============================================================ */
+        @media (max-width: 1024px) {
+            .type-hero .hero-content {
+                grid-template-columns: 1fr;
+            }
+            .type-hero .hero-right {
+                grid-template-columns: repeat(3, 1fr);
+            }
+            .insights-grid {
+                grid-template-columns: repeat(2, 1fr);
+            }
+            .footer-grid {
+                grid-template-columns: 1fr 1fr;
+            }
+        }
+
+        @media (max-width: 768px) {
+            .nav-links {
+                display: none;
+                flex-direction: column;
+                width: 100%;
+                background: var(--white);
+                padding: 20px;
+                border-radius: var(--radius-sm);
+                margin-top: 12px;
+                box-shadow: var(--shadow);
+            }
+            .nav-links.open {
+                display: flex;
+            }
+            .menu-toggle {
+                display: block;
+            }
+            .nav-cta .btn-primary {
+                padding: 8px 18px;
+                font-size: 0.75rem;
+            }
+
+            .type-hero .hero-left h1 {
+                font-size: 2rem;
+            }
+            .type-hero .hero-left .type-stats {
+                gap: 20px;
+            }
+            .type-hero .hero-left .type-stats .stat-item .stat-value {
+                font-size: 1.1rem;
+            }
+            .type-hero .hero-right {
+                grid-template-columns: 1fr 1fr 1fr;
+                min-width: unset;
+            }
+
+            .chart-wrapper {
+                height: 260px;
+            }
+            .chart-container {
+                padding: 16px;
+            }
+
+            .movers-grid {
+                grid-template-columns: 1fr;
+            }
+            .insights-grid {
+                grid-template-columns: 1fr;
+            }
+            .cross-nav .cross-grid {
+                grid-template-columns: 1fr;
+            }
+            .footer-grid {
+                grid-template-columns: 1fr;
+            }
+            .footer-bottom {
+                flex-direction: column;
+                text-align: center;
+            }
+        }
+
+        @media (max-width: 480px) {
+            .container {
+                padding: 0 14px;
+            }
+            .type-hero .hero-right {
+                grid-template-columns: 1fr;
+            }
+            .type-hero .hero-left .type-stats {
+                flex-direction: column;
+                gap: 12px;
+            }
+            .chart-header {
+                flex-direction: column;
+                align-items: stretch;
+            }
+            .chart-timeframes {
+                justify-content: center;
+            }
+            thead th,
+            tbody td {
+                padding: 8px 10px;
+                font-size: 0.75rem;
+            }
+            .range-bar .bar-track {
+                width: 40px;
+            }
+        }
+    </style>
+</head>
+<body>
+
+    <!-- ============================================================
+    HEADER / NAVBAR
+    ============================================================ -->
+    <header id="header">
+        <div class="container">
+            <nav class="nav">
+                <a href="index.html" class="logo">
+                    <span class="vault-icon"><i class="fas fa-vault"></i></span>
+                    Trading<span>Vault</span>
+                </a>
+
+                <ul class="nav-links" id="navLinks">
+                    <li><a href="index.html">Home</a></li>
+                    <li><a href="markets.html">Markets</a></li>
+                    <li><a href="index.html#features">Features</a></li>
+                    <li><a href="index.html#how-it-works">How It Works</a></li>
+                    <li><a href="index.html#faq">FAQ</a></li>
+                </ul>
+
+                <div class="nav-cta">
+                    <a href="index.html#cta" class="btn-primary">Get Started</a>
+                    <button class="menu-toggle" id="menuToggle" aria-label="Toggle menu">
+                        <i class="fas fa-bars"></i>
+                    </button>
+                </div>
+            </nav>
+        </div>
+    </header>
+
+    <!-- ============================================================
+    BREADCRUMB
+    ============================================================ -->
+    <div class="breadcrumb">
+        <div class="container">
+            <a href="index.html">Home</a>
+            <span class="separator">/</span>
+            <a href="markets.html">Markets</a>
+            <span class="separator">/</span>
+            <span class="current" id="breadcrumbCurrent">Crypto</span>
+        </div>
+    </div>
+
+    <!-- ============================================================
+    MAIN CONTENT
+    ============================================================ -->
+    <main id="mainContent">
+        <!-- Dynamic content rendered by JavaScript -->
+    </main>
+
+    <!-- ============================================================
+    FOOTER
+    ============================================================ -->
+    <footer>
+        <div class="container">
+            <div class="footer-grid">
+                <div class="footer-brand">
+                    <div class="logo">
+                        <span class="vault-icon"><i class="fas fa-vault"></i></span>
+                        Trading<span>Vault</span>
+                    </div>
+                    <p>Multi-asset trading platform covering crypto, commodities, and stocks with real-time data.</p>
+                </div>
+                <div>
+                    <h4>Platform</h4>
+                    <ul>
+                        <li><a href="markets.html">Markets</a></li>
+                        <li><a href="index.html#features">Features</a></li>
+                        <li><a href="index.html#how-it-works">How It Works</a></li>
+                        <li><a href="#">Pricing</a></li>
+                    </ul>
+                </div>
+                <div>
+                    <h4>Support</h4>
+                    <ul>
+                        <li><a href="mailto:supporttradingvault@gmail.com">supporttradingvault@gmail.com</a></li>
+                        <li><a href="index.html#faq">FAQ</a></li>
+                        <li><a href="#">Help Center</a></li>
+                    </ul>
+                </div>
+                <div>
+                    <h4>Legal</h4>
+                    <ul>
+                        <li><a href="#">Privacy Policy</a></li>
+                        <li><a href="#">Terms of Service</a></li>
+                        <li><a href="#">Risk Disclosure</a></li>
+                    </ul>
+                </div>
+            </div>
+
+            <div class="footer-bottom">
+                <span>&copy; 2026 Trading Vault. All rights reserved.</span>
+                <span class="disclaimer">
+                    <strong>Risk Warning:</strong> Trading carries risk. Please understand the risks before investing.
+                </span>
+                <span class="support-email">
+                    <i class="fas fa-envelope"></i> supporttradingvault@gmail.com
+                </span>
+            </div>
+        </div>
+    </footer>
+
+    <!-- ============================================================
+    JAVASCRIPT
+    ============================================================ -->
+    <script>
+        // ============================================================
+        // DATA
+        // ============================================================
+        const allAssets = [{
+            id: 'btc',
+            symbol: 'BTC',
+            name: 'Bitcoin',
+            type: 'crypto',
+            price: 67234,
+            change: 2.4,
+            change7d: 4.2,
+            high: 68450,
+            low: 65200,
+            volume: 32400000000,
+            marketCap: 1320000000000,
+            sparkline: [65200, 65800, 66200, 66000, 67000, 67500, 67234],
+            volumeHistory: [28, 32, 30, 35, 29, 33, 32]
+        }, {
+            id: 'eth',
+            symbol: 'ETH',
+            name: 'Ethereum',
+            type: 'crypto',
+            price: 3456,
+            change: 1.8,
+            change7d: 3.5,
+            high: 3520,
+            low: 3380,
+            volume: 18400000000,
+            marketCap: 415000000000,
+            sparkline: [3380, 3400, 3450, 3420, 3480, 3500, 3456],
+            volumeHistory: [16, 18, 17, 19, 15, 18, 18]
+        }, {
+            id: 'sol',
+            symbol: 'SOL',
+            name: 'Solana',
+            type: 'crypto',
+            price: 172.50,
+            change: 5.2,
+            change7d: 8.1,
+            high: 178.20,
+            low: 164.30,
+            volume: 3200000000,
+            marketCap: 76500000000,
+            sparkline: [165, 168, 170, 166, 173, 176, 172.5],
+            volumeHistory: [2.8, 3.2, 3.0, 3.5, 2.9, 3.3, 3.2]
+        }, {
+            id: 'xrp',
+            symbol: 'XRP',
+            name: 'Ripple',
+            type: 'crypto',
+            price: 0.612,
+            change: -0.3,
+            change7d: -1.2,
+            high: 0.625,
+            low: 0.595,
+            volume: 2800000000,
+            marketCap: 33400000000,
+            sparkline: [0.610, 0.615, 0.608, 0.600, 0.605, 0.618, 0.612],
+            volumeHistory: [2.5, 2.8, 2.6, 3.0, 2.4, 2.9, 2.8]
+        }, {
+            id: 'ada',
+            symbol: 'ADA',
+            name: 'Cardano',
+            type: 'crypto',
+            price: 0.452,
+            change: 3.1,
+            change7d: 5.4,
+            high: 0.465,
+            low: 0.435,
+            volume: 1200000000,
+            marketCap: 16000000000,
+            sparkline: [0.440, 0.445, 0.450, 0.442, 0.455, 0.460, 0.452],
+            volumeHistory: [1.0, 1.2, 1.1, 1.3, 0.9, 1.2, 1.2]
+        }, {
+            id: 'dot',
+            symbol: 'DOT',
+            name: 'Polkadot',
+            type: 'crypto',
+            price: 7.82,
+            change: -0.8,
+            change7d: -2.1,
+            high: 8.05,
+            low: 7.60,
+            volume: 560000000,
+            marketCap: 10800000000,
+            sparkline: [7.90, 7.85, 7.75, 7.70, 7.80, 7.95, 7.82],
+            volumeHistory: [0.5, 0.56, 0.52, 0.6, 0.48, 0.55, 0.56]
+        }, {
+            id: 'avax',
+            symbol: 'AVAX',
+            name: 'Avalanche',
+            type: 'crypto',
+            price: 38.20,
+            change: 4.1,
+            change7d: 6.8,
+            high: 39.80,
+            low: 36.40,
+            volume: 980000000,
+            marketCap: 14200000000,
+            sparkline: [37.0, 37.5, 38.0, 37.2, 38.5, 39.0, 38.2],
+            volumeHistory: [0.85, 0.98, 0.92, 1.05, 0.88, 0.95, 0.98]
+        }, {
+            id: 'matic',
+            symbol: 'MATIC',
+            name: 'Polygon',
+            type: 'crypto',
+            price: 0.725,
+            change: 1.2,
+            change7d: 2.5,
+            high: 0.740,
+            low: 0.710,
+            volume: 420000000,
+            marketCap: 6800000000,
+            sparkline: [0.715, 0.720, 0.725, 0.718, 0.730, 0.735, 0.725],
+            volumeHistory: [0.38, 0.42, 0.40, 0.45, 0.36, 0.41, 0.42]
+        }, {
+            id: 'eurusd',
+            symbol: 'EUR/USD',
+            name: 'Euro / US Dollar',
+            type: 'forex',
+            price: 1.0872,
+            change: 0.4,
+            change7d: 0.8,
+            high: 1.0895,
+            low: 1.0845,
+            volume: 180000000000,
+            marketCap: 0,
+            sparkline: [1.0850, 1.0860, 1.0870, 1.0855, 1.0880, 1.0885, 1.0872],
+            volumeHistory: [165, 180, 172, 185, 168, 175, 180]
+        }, {
+            id: 'gbpusd',
+            symbol: 'GBP/USD',
+            name: 'British Pound / USD',
+            type: 'forex',
+            price: 1.2624,
+            change: -0.2,
+            change7d: -0.5,
+            high: 1.2650,
+            low: 1.2600,
+            volume: 95000000000,
+            marketCap: 0,
+            sparkline: [1.2630, 1.2625, 1.2615, 1.2605, 1.2610, 1.2630, 1.2624],
+            volumeHistory: [88, 95, 90, 98, 85, 92, 95]
+        }, {
+            id: 'jpyusd',
+            symbol: 'JPY/USD',
+            name: 'Japanese Yen / USD',
+            type: 'forex',
+            price: 0.00672,
+            change: 0.8,
+            change7d: 1.2,
+            high: 0.00675,
+            low: 0.00665,
+            volume: 72000000000,
+            marketCap: 0,
+            sparkline: [0.00670, 0.00672, 0.00673, 0.00668, 0.00670, 0.00674, 0.00672],
+            volumeHistory: [65, 72, 68, 75, 62, 70, 72]
+        }, {
+            id: 'audusd',
+            symbol: 'AUD/USD',
+            name: 'Australian Dollar / USD',
+            type: 'forex',
+            price: 0.6598,
+            change: 0.6,
+            change7d: 1.0,
+            high: 0.6620,
+            low: 0.6570,
+            volume: 62000000000,
+            marketCap: 0,
+            sparkline: [0.6580, 0.6590, 0.6600, 0.6575, 0.6605, 0.6610, 0.6598],
+            volumeHistory: [56, 62, 58, 64, 52, 60, 62]
+        }, {
+            id: 'usdcad',
+            symbol: 'USD/CAD',
+            name: 'US Dollar / Canadian Dollar',
+            type: 'forex',
+            price: 1.3625,
+            change: -0.1,
+            change7d: -0.3,
+            high: 1.3650,
+            low: 1.3600,
+            volume: 48000000000,
+            marketCap: 0,
+            sparkline: [1.3630, 1.3625, 1.3615, 1.3610, 1.3620, 1.3635, 1.3625],
+            volumeHistory: [44, 48, 46, 50, 42, 46, 48]
+        }, {
+            id: 'usdchf',
+            symbol: 'USD/CHF',
+            name: 'US Dollar / Swiss Franc',
+            type: 'forex',
+            price: 0.9085,
+            change: 0.3,
+            change7d: 0.6,
+            high: 0.9100,
+            low: 0.9060,
+            volume: 38000000000,
+            marketCap: 0,
+            sparkline: [0.9070, 0.9080, 0.9090, 0.9075, 0.9085, 0.9095, 0.9085],
+            volumeHistory: [35, 38, 36, 40, 33, 37, 38]
+        }, {
+            id: 'gbpjpy',
+            symbol: 'GBP/JPY',
+            name: 'British Pound / Japanese Yen',
+            type: 'forex',
+            price: 190.35,
+            change: 0.5,
+            change7d: 0.9,
+            high: 191.20,
+            low: 189.00,
+            volume: 42000000000,
+            marketCap: 0,
+            sparkline: [189.50, 190.00, 190.50, 189.80, 190.80, 191.00, 190.35],
+            volumeHistory: [38, 42, 40, 44, 36, 40, 42]
+        }, {
+            id: 'eurjpy',
+            symbol: 'EUR/JPY',
+            name: 'Euro / Japanese Yen',
+            type: 'forex',
+            price: 164.80,
+            change: 0.7,
+            change7d: 1.1,
+            high: 165.50,
+            low: 163.80,
+            volume: 35000000000,
+            marketCap: 0,
+            sparkline: [164.00, 164.50, 165.00, 164.20, 164.80, 165.20, 164.80],
+            volumeHistory: [32, 35, 33, 37, 30, 34, 35]
+        }, {
+            id: 'gold',
+            symbol: 'GOLD',
+            name: 'Gold',
+            type: 'commodities',
+            price: 2350.40,
+            change: 0.6,
+            change7d: 1.2,
+            high: 2365.00,
+            low: 2335.00,
+            volume: 8200000000,
+            marketCap: 0,
+            sparkline: [2335, 2345, 2350, 2340, 2355, 2360, 2350.4],
+            volumeHistory: [7.5, 8.2, 7.8, 8.5, 7.2, 7.9, 8.2]
+        }, {
+            id: 'silver',
+            symbol: 'SILVER',
+            name: 'Silver',
+            type: 'commodities',
+            price: 28.65,
+            change: 1.2,
+            change7d: 2.4,
+            high: 29.10,
+            low: 28.20,
+            volume: 3200000000,
+            marketCap: 0,
+            sparkline: [28.2, 28.4, 28.6, 28.3, 28.7, 28.9, 28.65],
+            volumeHistory: [2.8, 3.2, 3.0, 3.4, 2.6, 3.0, 3.2]
+        }, {
+            id: 'oil',
+            symbol: 'OIL',
+            name: 'Crude Oil',
+            type: 'commodities',
+            price: 82.30,
+            change: -1.2,
+            change7d: -2.5,
+            high: 83.80,
+            low: 81.50,
+            volume: 15000000000,
+            marketCap: 0,
+            sparkline: [83.0, 82.5, 82.0, 81.8, 82.2, 82.8, 82.3],
+            volumeHistory: [14, 15, 14.5, 15.5, 13.5, 14.5, 15]
+        }, {
+            id: 'ngas',
+            symbol: 'NGAS',
+            name: 'Natural Gas',
+            type: 'commodities',
+            price: 2.85,
+            change: 2.3,
+            change7d: 4.1,
+            high: 2.95,
+            low: 2.75,
+            volume: 2800000000,
+            marketCap: 0,
+            sparkline: [2.75, 2.80, 2.82, 2.78, 2.85, 2.90, 2.85],
+            volumeHistory: [2.5, 2.8, 2.6, 3.0, 2.4, 2.7, 2.8]
+        }, {
+            id: 'copper',
+            symbol: 'COPPER',
+            name: 'Copper',
+            type: 'commodities',
+            price: 4.52,
+            change: 0.9,
+            change7d: 1.8,
+            high: 4.58,
+            low: 4.45,
+            volume: 1600000000,
+            marketCap: 0,
+            sparkline: [4.48, 4.50, 4.52, 4.47, 4.53, 4.55, 4.52],
+            volumeHistory: [1.4, 1.6, 1.5, 1.7, 1.3, 1.5, 1.6]
+        }, {
+            id: 'corn',
+            symbol: 'CORN',
+            name: 'Corn',
+            type: 'commodities',
+            price: 445.20,
+            change: -0.4,
+            change7d: -0.8,
+            high: 448.00,
+            low: 442.00,
+            volume: 900000000,
+            marketCap: 0,
+            sparkline: [446, 445, 444, 443, 445, 447, 445.2],
+            volumeHistory: [0.8, 0.9, 0.85, 0.95, 0.75, 0.85, 0.9]
+        }, {
+            id: 'soybeans',
+            symbol: 'SOY',
+            name: 'Soybeans',
+            type: 'commodities',
+            price: 1180.50,
+            change: 0.3,
+            change7d: 0.6,
+            high: 1185.00,
+            low: 1175.00,
+            volume: 750000000,
+            marketCap: 0,
+            sparkline: [1178, 1180, 1182, 1176, 1181, 1183, 1180.5],
+            volumeHistory: [0.68, 0.75, 0.70, 0.78, 0.65, 0.72, 0.75]
+        }, {
+            id: 'wheat',
+            symbol: 'WHEAT',
+            name: 'Wheat',
+            type: 'commodities',
+            price: 560.80,
+            change: -0.7,
+            change7d: -1.2,
+            high: 565.00,
+            low: 558.00,
+            volume: 680000000,
+            marketCap: 0,
+            sparkline: [562, 561, 559, 558, 560, 563, 560.8],
+            volumeHistory: [0.6, 0.68, 0.64, 0.7, 0.58, 0.65, 0.68]
+        }];
+
+        // Type configs
+        const typeConfigs = {
+            crypto: {
+                label: 'Crypto',
+                icon: 'fa-bitcoin',
+                badgeClass: 'crypto',
+                description: 'Real-time cryptocurrency prices, market dominance, and volatility metrics across the top digital assets.',
+                color: '#d4a853',
+                accent: 'rgba(212,168,83,0.15)'
+            },
+            forex: {
+                label: 'Forex',
+                icon: 'fa-money-bill-wave',
+                badgeClass: 'forex',
+                description: 'Live foreign exchange rates, sector performance, and currency strength indicators for major pairs.',
+                color: '#2ecc71',
+                accent: 'rgba(46,204,113,0.15)'
+            },
+            commodities: {
+                label: 'Commodities',
+                icon: 'fa-gem',
+                badgeClass: 'commodities',
+                description: 'Precious metals, energy resources, and agricultural commodities with supply-demand analytics.',
+                color: '#8a7a6a',
+                accent: 'rgba(138,122,106,0.15)'
+            }
+        };
+
+        // ============================================================
+        // UTILITY FUNCTIONS
+        // ============================================================
+        function formatPrice(p) {
+            if (p >= 1000) return '$' + p.toLocaleString(undefined, { minimumFractionDigits: 2, maximumFractionDigits: 2 });
+            if (p >= 1) return '$' + p.toFixed(4);
+            return '$' + p.toFixed(6);
+        }
+
+        function formatVolume(v) {
+            if (v >= 1e12) return '$' + (v / 1e12).toFixed(2) + 'T';
+            if (v >= 1e9) return '$' + (v / 1e9).toFixed(2) + 'B';
+            if (v >= 1e6) return '$' + (v / 1e6).toFixed(2) + 'M';
+            return '$' + v.toFixed(0);
+        }
+
+        function formatMarketCap(v) {
+            if (v === 0) return '—';
+            if (v >= 1e12) return '$' + (v / 1e12).toFixed(2) + 'T';
+            if (v >= 1e9) return '$' + (v / 1e9).toFixed(2) + 'B';
+            if (v >= 1e6) return '$' + (v / 1e6).toFixed(2) + 'M';
+            return '$' + v.toFixed(0);
+        }
+
+        function getTypeFromPath() {
+            const path = window.location.pathname;
+            const segments = path.split('/');
+            const last = segments[segments.length - 1] || '';
+            if (last === 'crypto' || last === 'forex' || last === 'commodities') return last;
+            // Check query param fallback
+            const params = new URLSearchParams(window.location.search);
+            const type = params.get('type');
+            if (type && ['crypto', 'forex', 'commodities'].includes(type)) return type;
+            return 'crypto'; // default
+        }
+
+        function getAssetsByType(type) {
+            return allAssets.filter(a => a.type === type);
+        }
+
+        function generateSparklineData(baseData, tf) {
+            const points = baseData || [];
+            if (points.length < 7) return points;
+            switch (tf) {
+                case '1D':
+                    return points.slice(-1).concat(points.slice(-1).map(p => p * (1 + (Math.random() - 0.5) * 0.005)));
+                case '1W':
+                    return points;
+                case '1M':
+                    let mData = [];
+                    for (let i = 0; i < 30; i++) {
+                        const idx = Math.floor(i / 4.28);
+                        const base = points[idx] || points[points.length - 1];
+                        mData.push(base * (1 + (Math.random() - 0.5) * 0.03));
+                    }
+                    return mData;
+                case '3M':
+                    let qData = [];
+                    for (let i = 0; i < 90; i++) {
+                        const base = points[Math.floor(i / 12.85)] || points[points.length - 1];
+                        qData.push(base * (1 + (Math.random() - 0.5) * 0.05));
+                    }
+                    return qData;
+                case '1Y':
+                    let yData = [];
+                    for (let i = 0; i < 365; i++) {
+                        const base = points[Math.floor(i / 52.14)] || points[points.length - 1];
+                        yData.push(base * (1 + (Math.random() - 0.5) * 0.08));
+                    }
+                    return yData;
+                default:
+                    let allData = [];
+                    for (let i = 0; i < 500; i++) {
+                        const base = points[Math.floor(i / 71.4)] || points[points.length - 1];
+                        allData.push(base * (1 + (Math.random() - 0.5) * 0.12));
+                    }
+                    return allData;
+            }
+        }
+
+        // ============================================================
+        // STATE
+        // ============================================================
+        let currentType = getTypeFromPath();
+        let selectedAssetId = null;
+        let currentTimeframe = '1W';
+        let chartInstance = null;
+
+        // ============================================================
+        // RENDER FUNCTIONS
+        // ============================================================
+
+        function renderPage(type) {
+            const config = typeConfigs[type];
+            if (!config) {
+                renderNotFound();
+                return;
+            }
+
+            const assets = getAssetsByType(type);
+            if (assets.length === 0) {
+                renderNotFound();
+                return;
+            }
+
+            // Set selected asset to first by default
+            if (!selectedAssetId || !assets.some(a => a.id === selectedAssetId)) {
+                selectedAssetId = assets[0].id;
+            }
+
+            // Update breadcrumb
+            document.getElementById('breadcrumbCurrent').textContent = config.label;
+
+            // Build the page
+            const main = document.getElementById('mainContent');
+            main.innerHTML = '';
+
+            // 1. Type Hero
+            main.appendChild(createTypeHero(type, config, assets));
+
+            // 2. Advanced Chart
+            main.appendChild(createAdvancedChart(type, assets));
+
+            // 3. Performance Table
+            main.appendChild(createPerformanceTable(type, assets));
+
+            // 4. Top Movers
+            main.appendChild(createTopMovers(type, assets));
+
+            // 5. Market Insights
+            main.appendChild(createMarketInsights(type, assets));
+
+            // 6. Cross Navigation
+            main.appendChild(createCrossNav(type));
+
+            // Initialize chart after DOM render
+            setTimeout(() => {
+                initChart(type);
+            }, 100);
+        }
+
+        // ============================================================
+        // TYPE HERO
+        // ============================================================
+        function createTypeHero(type, config, assets) {
+            const section = document.createElement('section');
+            section.className = 'type-hero';
+
+            const totalCap = assets.reduce((sum, a) => sum + a.marketCap, 0);
+            const totalVol = assets.reduce((sum, a) => sum + a.volume, 0);
+            const topPerformer = assets.reduce((a, b) => a.change > b.change ? a : b);
+
+            section.innerHTML = `
+                        <div class="container">
+                            <div class="hero-content">
+                                <div class="hero-left">
+                                    <div class="type-badge ${config.badgeClass}">
+                                        <i class="fas ${config.icon}"></i>
+                                        ${config.label} Markets
+                                    </div>
+                                    <h1>${config.label} <span style="color: var(--golden);">Deep Dive</span></h1>
+                                    <p class="subtitle">${config.description}</p>
+                                    <div class="type-stats">
+                                        <div class="stat-item">
+                                            <div class="stat-label">Total Market Cap</div>
+                                            <div class="stat-value">${formatMarketCap(totalCap)}</div>
+                                        </div>
+                                        <div class="stat-item">
+                                            <div class="stat-label">24h Volume</div>
+                                            <div class="stat-value">${formatVolume(totalVol)}</div>
+                                        </div>
+                                        <div class="stat-item">
+                                            <div class="stat-label">Top Performer</div>
+                                            <div class="stat-value" style="color: var(--emerald);">${topPerformer.symbol} +${topPerformer.change}%</div>
+                                        </div>
+                                    </div>
+                                </div>
+                                <div class="hero-right">
+                                    <div class="quick-stat">
+                                        <div class="qs-label">Assets</div>
+                                        <div class="qs-value">${assets.length}</div>
+                                    </div>
+                                    <div class="quick-stat">
+                                        <div class="qs-label">Gainers</div>
+                                        <div class="qs-value" style="color: var(--emerald);">${assets.filter(a => a.change >= 0).length}</div>
+                                    </div>
+                                    <div class="quick-stat">
+                                        <div class="qs-label">Losers</div>
+                                        <div class="qs-value" style="color: var(--red);">${assets.filter(a => a.change < 0).length}</div>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                    `;
+
+            return section;
+        }
+
+        // ============================================================
+        // ADVANCED CHART
+        // ============================================================
+        function createAdvancedChart(type, assets) {
+            const section = document.createElement('section');
+            section.className = 'chart-section';
+
+            const selectedAsset = assets.find(a => a.id === selectedAssetId) || assets[0];
+
+            // Build asset options
+            let optionsHtml = '';
+            assets.forEach(a => {
+                optionsHtml += `<option value="${a.id}" ${a.id === selectedAssetId ? 'selected' : ''}>${a.symbol} - ${a.name}</option>`;
+            });
+
+            section.innerHTML = `
+                        <div class="container">
+                            <div class="chart-container">
+                                <div class="chart-header">
+                                    <div class="chart-title">
+                                        <h3 id="chartTitle">${selectedAsset.name}</h3>
+                                        <span id="chartSymbol" style="color: var(--taupe); font-size: 0.85rem;">${selectedAsset.symbol}</span>
+                                        <span id="chartChange" class="${selectedAsset.change >= 0 ? 'change-positive' : 'change-negative'}">${selectedAsset.change >= 0 ? '+' : ''}${selectedAsset.change}%</span>
+                                        <select class="asset-select" id="assetSelect">
+                                            ${optionsHtml}
+                                        </select>
+                                    </div>
+                                    <div class="chart-timeframes" id="tfButtons">
+                                        <button data-tf="1D">1D</button>
+                                        <button data-tf="1W" class="active">1W</button>
+                                        <button data-tf="1M">1M</button>
+                                        <button data-tf="3M">3M</button>
+                                        <button data-tf="1Y">1Y</button>
+                                        <button data-tf="ALL">ALL</button>
+                                    </div>
+                                </div>
+
+                                <div class="chart-legend">
+                                    <span class="legend-item"><span class="legend-dot price"></span> Price</span>
+                                    <span class="legend-item"><span class="legend-dot ma"></span> Moving Avg (20)</span>
+                                    <span class="legend-item"><span class="legend-dot volume"></span> Volume</span>
+                                </div>
+
+                                <div class="chart-wrapper">
+                                    <canvas id="detailChart"></canvas>
+                                </div>
+                            </div>
+                        </div>
+                    `;
+
+            // Attach event listeners
+            setTimeout(() => {
+                const select = document.getElementById('assetSelect');
+                if (select) {
+                    select.addEventListener('change', function() {
+                        selectedAssetId = this.value;
+                        renderPage(currentType);
+                    });
+                }
+
+                const tfBtns = document.querySelectorAll('#tfButtons button');
+                tfBtns.forEach(btn => {
+                    btn.addEventListener('click', function() {
+                        tfBtns.forEach(b => b.classList.remove('active'));
+                        this.classList.add('active');
+                        currentTimeframe = this.dataset.tf;
+                        initChart(currentType);
+                    });
+                });
+            }, 50);
+
+            return section;
+        }
+
+        function initChart(type) {
+            const assets = getAssetsByType(type);
+            const asset = assets.find(a => a.id === selectedAssetId) || assets[0];
+            if (!asset) return;
+
+            const ctx = document.getElementById('detailChart');
+            if (!ctx) return;
+
+            const tf = currentTimeframe || '1W';
+            const priceData = generateSparklineData(asset.sparkline, tf);
+            const volumeData = generateSparklineData(asset.volumeHistory || asset.sparkline.map(() => Math.random() * 10 + 5), tf);
+
+            // Calculate moving average (20-period)
+            const maData = [];
+            const period = 20;
+            for (let i = 0; i < priceData.length; i++) {
+                if (i < period - 1) {
+                    maData.push(null);
+                } else {
+                    let sum = 0;
+                    for (let j = i - period + 1; j <= i; j++) {
+                        sum += priceData[j];
+                    }
+                    maData.push(sum / period);
+                }
+            }
+
+            const labels = priceData.map((_, i) => i);
+
+            if (chartInstance) {
+                chartInstance.destroy();
+            }
+
+            const isPositive = priceData[priceData.length - 1] >= priceData[0];
+
+            // Create gradient
+            const gradient = ctx.getContext('2d').createLinearGradient(0, 0, 0, 300);
+            const color = isPositive ? '#2ecc71' : '#e74c3c';
+            gradient.addColorStop(0, color + '40');
+            gradient.addColorStop(1, color + '00');
+
+            chartInstance = new Chart(ctx, {
+                type: 'line',
+                data: {
+                    labels: labels,
+                    datasets: [{
+                        label: 'Price',
+                        data: priceData,
+                        borderColor: color,
+                        backgroundColor: gradient,
+                        borderWidth: 2.5,
+                        pointRadius: 0,
+                        tension: 0.4,
+                        fill: true,
+                        order: 1
+                    }, {
+                        label: 'MA 20',
+                        data: maData,
+                        borderColor: '#d4a853',
+                        borderWidth: 2,
+                        borderDash: [6, 4],
+                        pointRadius: 0,
+                        tension: 0.4,
+                        fill: false,
+                        order: 2
+                    }]
+                },
+                options: {
+                    responsive: true,
+                    maintainAspectRatio: false,
+                    plugins: {
+                        legend: { display: false },
+                        tooltip: {
+                            callbacks: {
+                                label: function(context) {
+                                    if (context.datasetIndex === 0) {
+                                        return 'Price: $' + context.parsed.y.toFixed(2);
+                                    }
+                                    return 'MA 20: $' + context.parsed.y.toFixed(2);
+                                }
+                            }
+                        }
+                    },
+                    scales: {
+                        x: {
+                            display: true,
+                            grid: { display: false },
+                            ticks: {
+                                font: { size: 9, family: 'Inter' },
+                                color: '#8a7a6a',
+                                maxTicksLimit: 10,
+                            }
+                        },
+                        y: {
+                            display: true,
+                            position: 'right',
+                            grid: {
+                                color: 'rgba(0,0,0,0.04)',
+                                drawBorder: false,
+                            },
+                            ticks: {
+                                callback: function(value) {
+                                    return '$' + value.toFixed(2);
+                                },
+                                font: { size: 10, family: 'Inter' },
+                                color: '#8a7a6a',
+                                maxTicksLimit: 6,
+                            }
+                        }
+                    },
+                    interaction: {
+                        intersect: false,
+                        mode: 'index',
+                    }
+                }
+            });
+
+            // Update chart header
+            document.getElementById('chartTitle').textContent = asset.name;
+            document.getElementById('chartSymbol').textContent = asset.symbol;
+            const changeEl = document.getElementById('chartChange');
+            changeEl.textContent = `${asset.change >= 0 ? '+' : ''}${asset.change}%`;
+            changeEl.className = asset.change >= 0 ? 'change-positive' : 'change-negative';
+        }
+
+        // ============================================================
+        // PERFORMANCE TABLE
+        // ============================================================
+        function createPerformanceTable(type, assets) {
+            const section = document.createElement('section');
+            section.className = 'performance-section';
+
+            // Sort by market cap (descending)
+            const sorted = [...assets].sort((a, b) => b.marketCap - a.marketCap);
+
+            let rows = '';
+            sorted.forEach(a => {
+                const changeClass = a.change >= 0 ? 'change-positive' : 'change-negative';
+                const changeSign = a.change >= 0 ? '+' : '';
+                const change7dClass = a.change7d >= 0 ? 'change-positive' : 'change-negative';
+                const change7dSign = a.change7d >= 0 ? '+' : '';
+                const rangePct = ((a.price - a.low) / (a.high - a.low)) * 100;
+
+                rows += `
+                            <tr>
+                                <td>
+                                    <div class="asset-cell">
+                                        <div class="asset-icon">${a.symbol.substring(0, 3)}</div>
+                                        <div>
+                                            <div class="asset-name">${a.name}</div>
+                                            <div class="asset-symbol">${a.symbol}</div>
+                                        </div>
+                                    </div>
+                                </td>
+                                <td>${formatPrice(a.price)}</td>
+                                <td class="${changeClass}">${changeSign}${a.change}%</td>
+                                <td class="${change7dClass}">${change7dSign}${a.change7d}%</td>
+                                <td>${formatMarketCap(a.marketCap)}</td>
+                                <td>${formatVolume(a.volume)}</td>
+                                <td>
+                                    <div class="range-bar">
+                                        <span>${formatPrice(a.low)}</span>
+                                        <div class="bar-track">
+                                            <div class="bar-fill" style="width: ${Math.min(Math.max(rangePct, 0), 100)}%;"></div>
+                                        </div>
+                                        <span>${formatPrice(a.high)}</span>
+                                    </div>
+                                </td>
+                            </tr>
+                        `;
+            });
+
+            section.innerHTML = `
+                        <div class="container">
+                            <div class="section-header">
+                                <h2>Performance Matrix</h2>
+                                <span style="font-size: 0.8rem; color: var(--taupe);">Ranked by Market Cap</span>
+                            </div>
+                            <div class="table-container">
+                                <div class="table-wrapper">
+                                    <table>
+                                        <thead>
+                                            <tr>
+                                                <th>Asset</th>
+                                                <th>Price</th>
+                                                <th>24h</th>
+                                                <th>7d</th>
+                                                <th>Market Cap</th>
+                                                <th>Volume</th>
+                                                <th>24h Range</th>
+                                            </tr>
+                                        </thead>
+                                        <tbody>${rows}</tbody>
+                                    </table>
+                                </div>
+                            </div>
+                        </div>
+                    `;
+
+            return section;
+        }
+
+        // ============================================================
+        // TOP MOVERS
+        // ============================================================
+        function createTopMovers(type, assets) {
+            const section = document.createElement('section');
+            section.className = 'movers-section';
+
+            const sorted = [...assets].sort((a, b) => b.change - a.change);
+            const gainers = sorted.filter(a => a.change >= 0).slice(0, 4);
+            const losers = sorted.filter(a => a.change < 0).reverse().slice(0, 4);
+
+            // Pad if needed
+            while (gainers.length < 4) gainers.push(null);
+            while (losers.length < 4) losers.push(null);
+
+            let gainerCards = '';
+            gainers.forEach((a, i) => {
+                if (!a) {
+                    gainerCards += `
+                                <div class="mover-card" style="opacity: 0.3;">
+                                    <div class="mover-left">
+                                        <span class="mover-rank">#${i + 1}</span>
+                                        <div class="mover-info">
+                                            <div class="mover-symbol">—</div>
+                                            <div class="mover-name">No data</div>
+                                        </div>
+                                    </div>
+                                    <div class="mover-right">
+                                        <div class="mover-price">—</div>
+                                        <div class="mover-change">—</div>
+                                    </div>
+                                </div>
+                            `;
+                    return;
+                }
+                gainerCards += `
+                            <div class="mover-card">
+                                <div class="mover-left">
+                                    <span class="mover-rank">#${i + 1}</span>
+                                    <div class="mover-info">
+                                        <div class="mover-symbol">${a.symbol}</div>
+                                        <div class="mover-name">${a.name}</div>
+                                    </div>
+                                </div>
+                                <div class="mover-right">
+                                    <div class="mover-price">${formatPrice(a.price)}</div>
+                                    <div class="mover-change change-positive">
+                                        <span class="arrow">↑</span> +${a.change}%
+                                    </div>
+                                </div>
+                            </div>
+                        `;
+            });
+
+            let loserCards = '';
+            losers.forEach((a, i) => {
+                if (!a) {
+                    loserCards += `
+                                <div class="mover-card" style="opacity: 0.3;">
+                                    <div class="mover-left">
+                                        <span class="mover-rank">#${i + 1}</span>
+                                        <div class="mover-info">
+                                            <div class="mover-symbol">—</div>
+                                            <div class="mover-name">No data</div>
+                                        </div>
+                                    </div>
+                                    <div class="mover-right">
+                                        <div class="mover-price">—</div>
+                                        <div class="mover-change">—</div>
+                                    </div>
+                                </div>
+                            `;
+                    return;
+                }
+                loserCards += `
+                            <div class="mover-card">
+                                <div class="mover-left">
+                                    <span class="mover-rank">#${i + 1}</span>
+                                    <div class="mover-info">
+                                        <div class="mover-symbol">${a.symbol}</div>
+                                        <div class="mover-name">${a.name}</div>
+                                    </div>
+                                </div>
+                                <div class="mover-right">
+                                    <div class="mover-price">${formatPrice(a.price)}</div>
+                                    <div class="mover-change change-negative">
+                                        <span class="arrow">↓</span> ${a.change}%
+                                    </div>
+                                </div>
+                            </div>
+                        `;
+            });
+
+            section.innerHTML = `
+                        <div class="container">
+                            <div class="section-header">
+                                <h2>Top Movers</h2>
+                            </div>
+                            <div class="movers-grid">
+                                <div class="movers-column">
+                                    <h3 style="color: var(--emerald);"><i class="fas fa-arrow-up"></i> Top Gainers</h3>
+                                    ${gainerCards}
+                                </div>
+                                <div class="movers-column">
+                                    <h3 style="color: var(--red);"><i class="fas fa-arrow-down"></i> Top Losers</h3>
+                                    ${loserCards}
+                                </div>
+                            </div>
+                        </div>
+                    `;
+
+            return section;
+        }
+
+        // ============================================================
+        // MARKET INSIGHTS
+        // ============================================================
+        function createMarketInsights(type, assets) {
+            const section = document.createElement('section');
+            section.className = 'insights-section';
+
+            // Calculate insights
+            const totalCap = assets.reduce((sum, a) => sum + a.marketCap, 0);
+            const totalVol = assets.reduce((sum, a) => sum + a.volume, 0);
+            const topPerf = assets.reduce((a, b) => a.change > b.change ? a : b);
+            const worstPerf = assets.reduce((a, b) => a.change < b.change ? a : b);
+
+            // Volatility index (simulated)
+            const volIndex = 35 + Math.random() * 30;
+            const sentiment = 45 + Math.random() * 40;
+
+            // Type-specific insights
+            let insightContent = '';
+
+            if (type === 'crypto') {
+                // Dominance bars
+                const sortedByCap = [...assets].sort((a, b) => b.marketCap - a.marketCap);
+                const top4 = sortedByCap.slice(0, 4);
+                const others = sortedByCap.slice(4);
+                const othersCap = others.reduce((sum, a) => sum + a.marketCap, 0);
+
+                let domRows = '';
+                top4.forEach(a => {
+                    const pct = totalCap > 0 ? (a.marketCap / totalCap * 100) : 0;
+                    domRows += `
+                                <div class="dom-item">
+                                    <span><strong>${a.symbol}</strong> ${a.name}</span>
+                                    <div class="dom-bar">
+                                        <div class="dom-fill" style="width: ${pct}%;"></div>
+                                    </div>
+                                    <span>${pct.toFixed(1)}%</span>
+                                </div>
+                            `;
+                });
+                if (othersCap > 0) {
+                    const pct = totalCap > 0 ? (othersCap / totalCap * 100) : 0;
+                    domRows += `
+                                <div class="dom-item">
+                                    <span><strong>Other</strong> ${others.length} assets</span>
+                                    <div class="dom-bar">
+                                        <div class="dom-fill" style="width: ${pct}%; background: var(--taupe-light);"></div>
+                                    </div>
+                                    <span>${pct.toFixed(1)}%</span>
+                                </div>
+                            `;
+                }
+
+                insightContent = `
+                            <div class="insight-card">
+                                <h4><i class="fas fa-chart-pie" style="color: var(--golden);"></i> Market Dominance</h4>
+                                <div class="dominance-list">${domRows}</div>
+                            </div>
+                            <div class="insight-card">
+                                <h4><i class="fas fa-gauge-high" style="color: var(--golden);"></i> Volatility & Sentiment</h4>
+                                <div class="gauge-container">
+                                    <div class="gauge">
+                                        <svg width="80" height="80" viewBox="0 0 80 80">
+                                            <circle cx="40" cy="40" r="32" fill="none" stroke="#f0ede6" stroke-width="6"/>
+                                            <circle cx="40" cy="40" r="32" fill="none" stroke="#d4a853" stroke-width="6"
+                                                stroke-dasharray="${(volIndex / 100) * 201} 201"
+                                                stroke-linecap="round"/>
+                                            <text x="40" y="44" text-anchor="middle" font-family="Syne" font-size="14" font-weight="700" fill="#1a1a1a">${Math.round(volIndex)}</text>
+                                        </svg>
+                                        <div class="gauge-label">Volatility</div>
+                                    </div>
+                                    <div class="gauge">
+                                        <svg width="80" height="80" viewBox="0 0 80 80">
+                                            <circle cx="40" cy="40" r="32" fill="none" stroke="#f0ede6" stroke-width="6"/>
+                                            <circle cx="40" cy="40" r="32" fill="none" stroke="#2ecc71" stroke-width="6"
+                                                stroke-dasharray="${(sentiment / 100) * 201} 201"
+                                                stroke-linecap="round"/>
+                                            <text x="40" y="44" text-anchor="middle" font-family="Syne" font-size="14" font-weight="700" fill="#1a1a1a">${Math.round(sentiment)}</text>
+                                        </svg>
+                                        <div class="gauge-label">Sentiment</div>
+                                    </div>
+                                </div>
+                            </div>
+                            <div class="insight-card">
+                                <h4><i class="fas fa-chart-simple" style="color: var(--golden);"></i> Quick Stats</h4>
+                                <div class="quick-stats-list">
+                                    <div class="qs-item"><span class="qs-label">Total Market Cap</span><span class="qs-value">${formatMarketCap(totalCap)}</span></div>
+                                    <div class="qs-item"><span class="qs-label">24h Volume</span><span class="qs-value">${formatVolume(totalVol)}</span></div>
+                                    <div class="qs-item"><span class="qs-label">Assets</span><span class="qs-value">${assets.length}</span></div>
+                                    <div class="qs-item"><span class="qs-label">Best Performer</span><span class="qs-value" style="color: var(--emerald);">${topPerf.symbol} +${topPerf.change}%</span></div>
+                                    <div class="qs-item"><span class="qs-label">Worst Performer</span><span class="qs-value" style="color: var(--red);">${worstPerf.symbol} ${worstPerf.change}%</span></div>
+                                </div>
+                            </div>
+                        `;
+            } else if (type === 'forex') {
+                // Forex sector performance
+                const sectors = ['EUR', 'GBP', 'JPY', 'AUD', 'CAD', 'CHF'];
+                let sectorRows = '';
+                sectors.forEach(s => {
+                    const change = (Math.random() - 0.4) * 2;
+                    const cls = change >= 0 ? 'change-positive' : 'change-negative';
+                    const sign = change >= 0 ? '+' : '';
+                    sectorRows += `
+                                <div class="sector-row">
+                                    <span><strong>${s}</strong></span>
+                                    <span class="sector-change ${cls}">${sign}${change.toFixed(2)}%</span>
+                                </div>
+                            `;
+                });
+
+                insightContent = `
+                            <div class="insight-card">
+                                <h4><i class="fas fa-building-columns" style="color: var(--emerald);"></i> Sector Performance</h4>
+                                <div class="sector-table">${sectorRows}</div>
+                            </div>
+                            <div class="insight-card">
+                                <h4><i class="fas fa-gauge-high" style="color: var(--emerald);"></i> Volatility & Sentiment</h4>
+                                <div class="gauge-container">
+                                    <div class="gauge">
+                                        <svg width="80" height="80" viewBox="0 0 80 80">
+                                            <circle cx="40" cy="40" r="32" fill="none" stroke="#f0ede6" stroke-width="6"/>
+                                            <circle cx="40" cy="40" r="32" fill="none" stroke="#2ecc71" stroke-width="6"
+                                                stroke-dasharray="${(volIndex * 0.8 / 100) * 201} 201"
+                                                stroke-linecap="round"/>
+                                            <text x="40" y="44" text-anchor="middle" font-family="Syne" font-size="14" font-weight="700" fill="#1a1a1a">${Math.round(volIndex * 0.8)}</text>
+                                        </svg>
+                                        <div class="gauge-label">Volatility</div>
+                                    </div>
+                                    <div class="gauge">
+                                        <svg width="80" height="80" viewBox="0 0 80 80">
+                                            <circle cx="40" cy="40" r="32" fill="none" stroke="#f0ede6" stroke-width="6"/>
+                                            <circle cx="40" cy="40" r="32" fill="none" stroke="#2ecc71" stroke-width="6"
+                                                stroke-dasharray="${(sentiment * 0.9 / 100) * 201} 201"
+                                                stroke-linecap="round"/>
+                                            <text x="40" y="44" text-anchor="middle" font-family="Syne" font-size="14" font-weight="700" fill="#1a1a1a">${Math.round(sentiment * 0.9)}</text>
+                                        </svg>
+                                        <div class="gauge-label">Sentiment</div>
+                                    </div>
+                                </div>
+                            </div>
+                            <div class="insight-card">
+                                <h4><i class="fas fa-chart-simple" style="color: var(--emerald);"></i> Quick Stats</h4>
+                                <div class="quick-stats-list">
+                                    <div class="qs-item"><span class="qs-label">Total Volume</span><span class="qs-value">${formatVolume(totalVol)}</span></div>
+                                    <div class="qs-item"><span class="qs-label">Pairs</span><span class="qs-value">${assets.length}</span></div>
+                                    <div class="qs-item"><span class="qs-label">Best Performer</span><span class="qs-value" style="color: var(--emerald);">${topPerf.symbol} +${topPerf.change}%</span></div>
+                                    <div class="qs-item"><span class="qs-label">Worst Performer</span><span class="qs-value" style="color: var(--red);">${worstPerf.symbol} ${worstPerf.change}%</span></div>
+                                </div>
+                            </div>
+                        `;
+            } else {
+                // Commodities
+                const supplyDemand = [
+                    { name: 'Gold', supply: 62, demand: 68, trend: 'up' },
+                    { name: 'Silver', supply: 48, demand: 55, trend: 'up' },
+                    { name: 'Crude Oil', supply: 72, demand: 68, trend: 'down' },
+                    { name: 'Natural Gas', supply: 58, demand: 52, trend: 'down' },
+                    { name: 'Copper', supply: 44, demand: 50, trend: 'up' },
+                ];
+
+                let sdRows = '';
+                supplyDemand.forEach(item => {
+                    const trendIcon = item.trend === 'up' ? '↑' : '↓';
+                    const trendColor = item.trend === 'up' ? 'var(--emerald)' : 'var(--red)';
+                    sdRows += `
+                                <div class="sd-item">
+                                    <span><strong>${item.name}</strong></span>
+                                    <span>Supply ${item.supply}% · Demand ${item.demand}%</span>
+                                    <span class="sd-trend" style="color: ${trendColor};">${trendIcon}</span>
+                                </div>
+                            `;
+                });
+
+                insightContent = `
+                            <div class="insight-card">
+                                <h4><i class="fas fa-truck" style="color: var(--taupe);"></i> Supply & Demand</h4>
+                                ${sdRows}
+                            </div>
+                            <div class="insight-card">
+                                <h4><i class="fas fa-gauge-high" style="color: var(--taupe);"></i> Volatility & Sentiment</h4>
+                                <div class="gauge-container">
+                                    <div class="gauge">
+                                        <svg width="80" height="80" viewBox="0 0 80 80">
+                                            <circle cx="40" cy="40" r="32" fill="none" stroke="#f0ede6" stroke-width="6"/>
+                                            <circle cx="40" cy="40" r="32" fill="none" stroke="#8a7a6a" stroke-width="6"
+                                                stroke-dasharray="${(volIndex * 0.7 / 100) * 201} 201"
+                                                stroke-linecap="round"/>
+                                            <text x="40" y="44" text-anchor="middle" font-family="Syne" font-size="14" font-weight="700" fill="#1a1a1a">${Math.round(volIndex * 0.7)}</text>
+                                        </svg>
+                                        <div class="gauge-label">Volatility</div>
+                                    </div>
+                                    <div class="gauge">
+                                        <svg width="80" height="80" viewBox="0 0 80 80">
+                                            <circle cx="40" cy="40" r="32" fill="none" stroke="#f0ede6" stroke-width="6"/>
+                                            <circle cx="40" cy="40" r="32" fill="none" stroke="#8a7a6a" stroke-width="6"
+                                                stroke-dasharray="${(sentiment * 0.85 / 100) * 201} 201"
+                                                stroke-linecap="round"/>
+                                            <text x="40" y="44" text-anchor="middle" font-family="Syne" font-size="14" font-weight="700" fill="#1a1a1a">${Math.round(sentiment * 0.85)}</text>
+                                        </svg>
+                                        <div class="gauge-label">Sentiment</div>
+                                    </div>
+                                </div>
+                            </div>
+                            <div class="insight-card">
+                                <h4><i class="fas fa-chart-simple" style="color: var(--taupe);"></i> Quick Stats</h4>
+                                <div class="quick-stats-list">
+                                    <div class="qs-item"><span class="qs-label">Total Volume</span><span class="qs-value">${formatVolume(totalVol)}</span></div>
+                                    <div class="qs-item"><span class="qs-label">Commodities</span><span class="qs-value">${assets.length}</span></div>
+                                    <div class="qs-item"><span class="qs-label">Best Performer</span><span class="qs-value" style="color: var(--emerald);">${topPerf.symbol} +${topPerf.change}%</span></div>
+                                    <div class="qs-item"><span class="qs-label">Worst Performer</span><span class="qs-value" style="color: var(--red);">${worstPerf.symbol} ${worstPerf.change}%</span></div>
+                                </div>
+                            </div>
+                        `;
+            }
+
+            section.innerHTML = `
+                        <div class="container">
+                            <div class="section-header">
+                                <h2>Market Insights</h2>
+                            </div>
+                            <div class="insights-grid">
+                                ${insightContent}
+                            </div>
+                        </div>
+                    `;
+
+            return section;
+        }
+
+        // ============================================================
+        // CROSS NAVIGATION
+        // ============================================================
+        function createCrossNav(currentType) {
+            const section = document.createElement('section');
+            section.className = 'cross-nav';
+
+            const allTypes = ['crypto', 'forex', 'commodities'];
+            const others = allTypes.filter(t => t !== currentType);
+
+            let cards = '';
+            others.forEach(type => {
+                const config = typeConfigs[type];
+                cards += `
+                            <a href="?type=${type}" class="cross-card">
+                                <div class="cross-icon"><i class="fas ${config.icon}"></i></div>
+                                <div class="cross-name">${config.label} Markets</div>
+                                <div class="cross-desc">Explore ${config.label} analytics</div>
+                            </a>
+                        `;
+            });
+
+            // Add current as disabled
+            const currentConfig = typeConfigs[currentType];
+            cards += `
+                        <div class="cross-card" style="opacity: 0.4; cursor: default; border-color: var(--golden);">
+                            <div class="cross-icon"><i class="fas ${currentConfig.icon}"></i></div>
+                            <div class="cross-name">${currentConfig.label} Markets</div>
+                            <div class="cross-desc" style="color: var(--golden);">You are here</div>
+                        </div>
+                    `;
+
+            section.innerHTML = `
+                        <div class="container">
+                            <h3>Explore Other Markets</h3>
+                            <div class="cross-grid">
+                                ${cards}
+                            </div>
+                        </div>
+                    `;
+
+            return section;
+        }
+
+        // ============================================================
+        // NOT FOUND
+        // ============================================================
+        function renderNotFound() {
+            const main = document.getElementById('mainContent');
+            main.innerHTML = `
+                        <div class="not-found">
+                            <div class="container">
+                                <div class="nf-icon"><i class="fas fa-compass"></i></div>
+                                <h1>Market Not Found</h1>
+                                <p>The market you're looking for doesn't exist or has been moved.</p>
+                                <a href="markets.html" class="btn-primary">
+                                    <i class="fas fa-arrow-left"></i> Back to Markets
+                                </a>
+                            </div>
+                        </div>
+                    `;
+        }
+
+        // ============================================================
+        // MOBILE MENU
+        // ============================================================
+        document.getElementById('menuToggle').addEventListener('click', function() {
+            document.getElementById('navLinks').classList.toggle('open');
+        });
+
+        // ============================================================
+        // NAVBAR SCROLL
+        // ============================================================
+        window.addEventListener('scroll', function() {
+            const header = document.getElementById('header');
+            if (window.scrollY > 50) {
+                header.style.background = 'rgba(255, 255, 255, 0.92)';
+                header.style.boxShadow = '0 4px 30px rgba(0, 0, 0, 0.06)';
+            } else {
+                header.style.background = 'rgba(255, 255, 255, 0.92)';
+                header.style.boxShadow = '0 4px 30px rgba(0, 0, 0, 0.06)';
+            }
+        });
+
+        // ============================================================
+        // INIT
+        // ============================================================
+        // Get type from URL or default
+        const type = getTypeFromPath();
+        currentType = type;
+
+        // Update active nav
+        document.querySelectorAll('.nav-links a').forEach(link => {
+            link.classList.remove('active');
+            if (link.getAttribute('href') === 'markets.html') {
+                link.classList.add('active');
+            }
+        });
+
+        // Render the page
+        renderPage(type);
+
+        console.log(`✅ Trading Vault — ${typeConfigs[type]?.label || 'Unknown'} Detail Page Loaded`);
+    </script>
+
+</body>
+</html>
